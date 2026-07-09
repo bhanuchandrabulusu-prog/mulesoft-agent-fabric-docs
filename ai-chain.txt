@@ -1,0 +1,2300 @@
+# MuleSoft AI Chain Connector - Full Documentation
+
+---
+product: MuleSoft AI Chain Connector
+version: 1.0
+is-latest-version: true
+---
+
+# Configuring Agent Operations
+
+> For the full documentation index, see: https://docs.mulesoft.com/llms.txt
+
+## Configure the Agent Define Prompt Template Operation
+
+Use the **Agent define prompt template** operation to use specific prompt templates with your LLMs.
+This allows you to create natural language prompts that generate responses, extract information,
+invoke other prompts, or perform any text-based task.
+
+To configure the **Agent define prompt template** operation:
+
+1.  Select the operation on the Anypoint Code Builder or Studio canvas.
+2.  In the **General** properties tab for the operation, enter these values:
+    - **Dataset**
+
+      Specify the dataset for the LLM to evaluate using the provided template and instructions.
+
+    - **Template**
+
+      Enter the prompt template for the operation.
+
+    - **Instructions**
+
+      Provide the instructions for the LLM, outlining the goals of the task. This is the XML for
+      this operation:
+
+<ms-chainai:agent-define-prompt-template doc:name="Agent define prompt template"
+doc:id="f1c29c39-eac9-468c-9c46-4109a66303ec" config-ref="MuleChain_AI_Llm_configuration"
+template="#\[payload.template\]" instructions="#\[payload.instructions\]"
+dataset="#\[payload.dataset\]" />
+
+This image shows an example of the configuration for the Agent define prompt template action in
+Anypoint Code Builder:
+![Anypoint Code Builder canvas with Agent define prompt template highlighted, configuration attributes filled in, and the XML code for the configured action](_images/agent-define-prompt-config-acb.png)
+
+### Output Configuration
+
+This operation responds with a JSON payload containing the main LLM response. Additionally,
+attributes such as token usage are included as part of the metadata (attributes) but not within the
+main payload.
+
+This is an example response:
+
+```json
+{
+  "response": "{\n  \"type\": \"positive\",\n  \"response\": \"Thank you for your positive feedback on the training last week. We are glad to hear that you had a great experience. Have a nice day!\"\n}"
+}
+```
+
+The operation also returns attributes that aren’t within the main JSON payload, which include
+information about token usage, for example:
+
+```json
+{
+  "tokenUsage": {
+    "outputCount": 9,
+    "totalCount": 18,
+    "inputCount": 9
+  },
+  "additionalAttributes": {}
+}
+```
+
+- `tokenUsage`
+
+  Token usage metadata returned as attributes
+
+- `outputCount`
+
+  Number of tokens used to generate the output
+
+- `totalCount`
+
+  Total number of tokens used for input and output
+
+- `inputCount`
+
+  Number of tokens used to process the input
+
+## See Also
+
+- [Using Anypoint Code Builder to Configure a Connector](../../connectors/introduction/intro-config-use-acb)
+- [Using Studio to Configure a Connector](../../connectors/introduction/intro-config-use-studio)
+- [MuleSoft AI Chain Connector Reference](mulesoft-ai-chain-connector-reference)
+- [MuleSoft AI Chain - Additional Configuration Information](mulesoft-ai-chain-additional-config)
+- [Salesforce Help](https://help.salesforce.com)
+
+---
+product: MuleSoft AI Chain Connector
+version: 1.0
+is-latest-version: true
+---
+
+# Configuring Chat Operations
+
+> For the full documentation index, see: https://docs.mulesoft.com/llms.txt
+
+## Configure the Chat Answer Prompt Operation
+
+The **Chat answer prompt** operation is a simple prompt request operation to the configured LLM. It
+uses a plain text prompt as input and responds with a plain text answer.
+
+To configure the **Chat answer prompt** operation:
+
+1.  Select the operation on the Anypoint Code Builder or Studio canvas.
+2.  In the **General** properties tab for the operation, enter plain text for the **Prompt**.
+
+This is the XML configuration for this operation:
+
+```xml
+<ms-chainai:chat-answer-prompt
+  doc:name="Chat answer prompt"
+  doc:id="8ba9d534-f801-4ac7-8a31-11462fc5204b"
+  config-ref="MuleChain_AI_Llm_configuration"
+  prompt="#[payload.prompt]"
+/>
+```
+
+### Output Configuration
+
+This operation responds with a JSON payload containing the main LLM response.
+
+This is an example response:
+
+```json
+{
+  "response": "The capital of Switzerland is Bern. It's known for its well-preserved medieval old town, which is a UNESCO World Heritage site. Bern became the capital of Switzerland in 1848. The Swiss parliament, the Federal Assembly, is located in Bern."
+}
+```
+
+The operation also returns attributes that aren’t within the main JSON payload, which include
+information about token usage, for example:
+
+```json
+{
+  "tokenUsage": {
+    "outputCount": 9,
+    "totalCount": 18,
+    "inputCount": 9
+  },
+  "additionalAttributes": {}
+}
+```
+
+## Configure the Chat Answer Prompt With Memory Operation
+
+The **Chat answer prompt with memory** operation is useful for retaining conversation history for a
+multi-user chat operation.
+
+To configure the **Chat answer prompt with memory** operation:
+
+1.  Select the operation on the Anypoint Code Builder or Studio canvas.
+2.  In the **General** properties tab for the operation, enter these values:
+    - **Data**
+
+      Contains the prompt for the operation.
+
+    - **Memory Name**
+
+      Name of the conversation. For multi-user support, enter the unique user ID.
+
+    - **DB File Path**
+
+      Path to the in-memory database for storing the conversation history.
+
+      You can also use a DataWeave expression for this field, for example:
+
+      `#["/Users/john.wick/Desktop/mac-demo/db/" ++ payload.memoryName].`
+
+    - **Max Messages**
+
+      Maximum number of messages to remember for the conversation defined in **Memory Name**.
+
+This is the XML configuration for this operation:
+
+```xml
+<ms-aichain:chat-answer-prompt-with-memory
+  doc:name="Chat answer prompt with memory"
+  doc:id="7e62e70e-eff7-4080-bb20-3d162bb84c39"
+  config-ref="MuleSoft_AI_Chain_Config"
+  memoryName="#[payload.memoryName]"
+  dbFilePath='#["/Users/john.wick/Desktop/mac-demo/db/" ++ payload.memoryName]'
+  maxMessages="#[payload.maxMessages]">
+  <ms-aichain:data><![CDATA[#[payload.prompt]]]></ms-aichain:data>
+</ms-aichain:chat-answer-prompt-with-memory>
+```
+
+### Output Configuration
+
+This operation responds with a JSON payload containing the main LLM response, with additional
+metadata stored in attributes.
+
+This is an example response:
+
+```json
+{
+  "response": "I'm sorry, I do not have access to personal information such as your name."
+}
+```
+
+The operation also returns attributes that aren’t within the main JSON payload, which include
+information about token usage, for example:
+
+```json
+{
+  "tokenUsage": {
+    "outputCount": 13,
+    "totalCount": 44,
+    "inputCount": 31
+  },
+  "additionalAttributes": {
+    "memoryName": "memory",
+    "maxMessages": "2",
+    "dbFilePath": "/.../memory.db"
+  }
+}
+```
+
+## See Also
+
+- [Using Anypoint Code Builder to Configure a Connector](../../connectors/introduction/intro-config-use-acb)
+- [MuleSoft AI Chain Connector Overview](./)
+- [MuleSoft AI Chain Connector Reference](mulesoft-ai-chain-connector-reference)
+- [Salesforce Help](https://help.salesforce.com)
+
+---
+product: MuleSoft AI Chain Connector
+version: 1.0
+is-latest-version: true
+---
+
+# Configuring Embeddings Operations
+
+> For the full documentation index, see: https://docs.mulesoft.com/llms.txt
+
+Embeddings operations include:
+
+- [Embedding new store](#new-store-operation)
+- [Embedding add document to store](#add-document-to-store)
+- [Embedding add folder to store](#add-folder-to-store)
+- [Embedding query from store](#embedding-query-from-store)
+- [Embedding get info from store](#get-info-from-store)
+
+## Configure the Embedding New Store Operation
+
+The **Embedding new store** operation creates a new in-memory embedding and exports it to a physical
+file. The in-memory embedding in MuleSoft AI Chain persists its data through file exports upon any
+changes.
+
+To configure the **Embedding new store** operation:
+
+1.  Select the operation on the Anypoint Code Builder or Studio canvas.
+2.  In the **General** properties section, configure the full file path for the embedding store to
+    save in **Store Name**.
+
+    If the file already exists, it is overwritten. Ensure the file path is accessible.
+
+    You can also use a DataWeave expression for this field, for example:
+
+    ```dataweave
+    mule.home ++ "/apps/" ++ app.name ++ payload.storeName
+    ```
+
+This is the XML configuration for this operation:
+
+```xml
+<ms-aichain:embedding-new-store
+  doc:name="Embedding new store"
+  doc:id="e3b52f5f-b765-4fad-9ecc-34755f386db4"
+  storeName='#[mule.home ++ "/apps/" ++ app.name ++ payload.storeName]'
+/>
+```
+
+### Output Configuration
+
+This operation responds with a JSON payload that contains the status of the store.
+
+This is an example response of the JSON payload:
+
+```json
+{
+  "status": "created"
+}
+```
+
+The operation also returns attributes that aren’t within the main JSON payload, which include
+information about token usage, for example:
+
+```json
+{
+  "storeName": "knowledge-store"
+}
+```
+
+## Configure the Embedding Add Document to Store Operation
+
+The **Embedding add document to store** operation adds a document into an embedding store and
+exports it to a file. The document is ingested into the embedding using in-memory embedding. The
+in-memory embedding in MuleSoft AI Chain persists its data through file exports upon any changes.
+
+To configure the **Embedding add document to store** operation:
+
+1.  Select the operation on the Anypoint Code Builder or Studio canvas.
+2.  In the **General** properties tab for the operation, enter these values:
+    - **Store Name**
+
+      Contains the full file path for the embedding store to be saved. If the file already exists,
+      it is overwritten. Ensure the file path is accessible.
+
+    - **Context Path**
+
+      Contains the full file path for the document to be ingested into the embedding store.
+
+    - **Max Segment Size**
+
+      Specifies the maximum size, in tokens or characters, of each segment that the document will be
+      split into before being ingested into the embedding store.
+
+    - **Max Overlap Size**
+
+      Defines the number of tokens or characters that will overlap between consecutive segments when
+      splitting the document.
+
+3.  In the **Context** section for the operation, select **File Type**:
+    - **any**
+
+      Automatically detects the file format and processes it accordingly. This option allows
+      flexibility when the file type is unknown or varied.
+
+    - **text**
+
+      Text files, such as JSON, XML, TXT, and CSV.
+
+    - **url**
+
+      A single URL pointing to web content to ingest.
+
+This is the XML configuration for this operation:
+
+```xml
+<ms-aichain:embedding-add-document-to-store
+  doc:name="Embedding add document to store"
+  doc:id="e8b73dbe-c897-4f77-85d0-aaf59476c408"
+  storeName='#["/Users/john.wick/Desktop/mac-demo/stores/" ++ payload.storeName]'
+  contextPath="#[payload.filePath]"
+  maxSegmentSizeInChars="#[payload.maxChunkSize]"
+  maxOverlapSizeInChars="#[payload.maxOverlapSize]"
+  fileType="#[payload.fileType]"
+/>
+```
+
+### Output Configuration
+
+This operation responds with a JSON payload containing the status of the store.
+
+This is an example response of the JSON payload:
+
+```json
+{
+  "status": "updated"
+}
+```
+
+In addition to the main payload, file-related metadata attributes, such as the file path, store
+name, and file type, are returned separately, for example:
+
+```json
+{
+  "filePath": "/Users/john.wick/Downloads/mulechain.txt",
+  "storeName": "/Users/john.wick/Downloads/knowledge-store",
+  "fileType": "text"
+}
+```
+
+## Configure the Embedding Add Folder to Store Operation
+
+The **Embedding add folder to store** operation adds a complete folder with subfolder files into an
+embedding store and exports it to a file. The documents are ingested into the embedding using
+in-memory embedding. The in-memory embedding in MuleSoft AI Chain persists its data through file
+exports upon any changes.
+
+To configure the **Embedding add folder to store** operation:
+
+1.  Select the operation on the Anypoint Code Builder or Studio canvas.
+2.  In the **General** properties tab for the operation, enter these values:
+    - **Store Name**
+
+      Contains the full file path for the embedding store to be saved. If the file already exists,
+      it is overwritten. Ensure the file path is accessible.
+
+    - **Context Path**
+
+      Contains the full folder path to use for ingesting into the embedding store.
+
+    - **Max Segment Size**
+
+      Specifies the maximum size, in tokens or characters, of each segment that the document is
+      split into before the embedding store ingests it.
+
+    - **Max Overlap Size**
+
+      Defines the number of tokens or characters that will overlap between consecutive segments when
+      splitting the document.
+
+3.  In the **Context** section for the operation, select the **File Type**:
+    - **any**
+
+      Automatically detects the file format and processes it accordingly. This option allows
+      flexibility when the file type is unknown or varied.
+
+    - **text**
+
+      Text files, such as JSON, XML, TXT, and CSV.
+
+    - **url**
+
+      A single URL pointing to web content to ingest.
+
+This is the XML configuration for this operation:
+
+```xml
+<ms-aichain:embedding-add-folder-to-store
+  doc:name="Embedding add folder to store"
+  doc:id="231a2afd-8cec-4a70-96c1-3ecef19d02db"
+  config-ref="MAC_AI_Llm_configuration"
+  storeName='#[mule.home ++ "/apps/" ++ app.name ++ "/knowledge-center.store"]'
+  folderPath="#[payload.folderPath]"
+/>
+```
+
+### Output Configuration
+
+This operation returns a json payload containing the status of the store. In addition,
+folder-related metadata attributes, such as the folder path, file count, and store name, are
+provided separately from the main payload.
+
+This is an example response of the JSON payload:
+
+```json
+{
+  "status": "updated"
+}
+```
+
+Along with the JSON payload, the operation returns attributes, which include information about the
+ingested folder, for example:
+
+```json
+{
+  "folderPath": "/Users/john.wick/Downloads/files", (1)
+  "filesCount": 3, (2)
+  "storeName": "/Users/john.wick/Downloads/knowledge-store" (3)
+}
+```
+
+<table><tbody><tr><td><i data-value="1"></i><b>1</b></td><td><code>folderPath</code> Absolute path to the folder where the files are located</td></tr><tr><td><i data-value="2"></i><b>2</b></td><td><code>filesCount</code> Total number of files in the specified folder</td></tr><tr><td><i data-value="3"></i><b>3</b></td><td><code>storeName</code> Name or path of the knowledge store where the processed document is stored</td></tr></tbody></table>
+
+## Configure the Embedding Query From Store Operation
+
+The **Embedding query from store** operation retrieves information based on a plain text prompt
+using semantic search from an in-memory embedding store. This operation does not involve the use of
+a large language model (LLM). Instead, it directly searches the embedding store for relevant text
+segments based on the prompt. The embedding store is loaded into memory prior to retrieval.
+
+To configure the **Embedding query from store** operation:
+
+1.  Select the operation on the Anypoint Code Builder or Studio canvas.
+2.  In the **General** properties tab for the operation, enter these values:
+    - **Store Name**
+
+      Contains the full file path for the embedding store to be saved. If the file already exists,
+      it is overwritten. Ensure the file path is accessible.
+
+    - **Question**
+
+      The plain text prompt to send to the in-memory vector store, which is converted into embedding
+      and used for semantic search to find similar text segments.
+
+    - **Max Results**
+
+      Specifies the maximum number of results to be returned with the query.
+
+    - **Min Score**
+
+      Defines the minimum score to be used to identify and return results.
+
+    - **Get Latest**
+
+      If true, the store file is loaded each time before running this operation, which might slow
+      down performance. It is best to use this flag only when building the knowledge store. After
+      your app is deployed, set it to false for better performance.
+
+This is the XML configuration for this operation:
+
+```xml
+<ms-aichain:embedding-query-from-store
+  doc:name="Embedding query from store"
+  doc:id="1ee361ea-e62a-4e0f-9c74-0363f8721052"
+  storeName="#[mule.home ++ "/apps/" ++ app.name ++ payload.storeName]"
+  question="#[payload.question]"
+  maxResults="#[payload.maxResults]"
+  minScore="#[payload.minScore]"
+  getLatest="true"
+/>
+```
+
+### Output Configuration
+
+This operation returns a JSON payload that contains the main response and a list of relevant sources
+retrieved from the knowledge store. Each source includes details such as the file path, text
+segment, and similarity score.
+
+This is an example response of the JSON payload:
+
+```json
+{
+  "response": "Networking Guide for more information on how to access an application in a specific CloudHub worker.",
+  "sources": [
+    {
+      "absoluteDirectoryPath": "/Users/john.wick/Documents/Downloads/patch 8",
+      "textSegment": "Networking Guide for more information on how to access an application in a specific CloudHub worker.",
+      "individualScore": 0.7865373025380039,
+      "file_name": "docs-runtime-manager__cloudhub_modules_ROOT_pages_cloudhub-fabric.adoc"
+    },
+    {
+      "absoluteDirectoryPath": "/Users/john.wick/Documents/Downloads/patch 8",
+      "textSegment": "= CloudHub High Availability Features",
+      "individualScore": 0.7845498154294348,
+      "file_name": "docs-runtime-manager__cloudhub_modules_ROOT_pages_cloudhub-fabric.adoc"
+    },
+    {
+      "absoluteDirectoryPath": "/Users/john.wick/Documents/Downloads/patch 8",
+      "textSegment": "[%header,cols=\"2*a\"]|===|VM Queues in On-Premises Applications |VM Queues in Applications deployed to CloudHub",
+      "individualScore": 0.757268680397361,
+      "file_name": "docs-runtime-manager__cloudhub_modules_ROOT_pages_cloudhub-fabric.adoc"
+    }
+  ]
+}
+```
+
+Additionally, token usage and query-related metadata are returned separately as attributes, for
+example:
+
+```json
+{
+  "minScore": 0.7, (1)
+  "question": "Who is Amir", (2)
+  "maxResults": 3, (3)
+  "storeName": "/Users/john.wick/Downloads/embedding.store" (4)
+}
+```
+
+<table><tbody><tr><td><i data-value="1"></i><b>1</b></td><td><code>minScore</code><div><p>Minimum similarity score required for a result to be included in the response</p></div></td></tr><tr><td><i data-value="2"></i><b>2</b></td><td><code>question</code><div><p>The original query or question submitted by the user</p></div></td></tr><tr><td><i data-value="3"></i><b>3</b></td><td><code>maxResults</code><div><p>Maximum number of results that can be returned for the query</p></div></td></tr><tr><td><i data-value="4"></i><b>4</b></td><td><code>storeName</code><div><p>The path or name of the knowledge store used to retrieve the data</p></div></td></tr></tbody></table>
+
+## Configure the Embedding Get Info from Store Operation
+
+The **Embedding get info from store** operation retrieves information from an in-memory embedding
+store based on a plain text prompt. This operation uses a large language model (LLM) to enhance the
+response by interpreting the retrieved information and generating a more comprehensive or
+contextually enriched answer. The embedding store is loaded into memory prior to retrieval, and the
+LLM processes the results to refine the final response.
+
+To configure the **Embedding get info from store** operation:
+
+1.  Select the operation on the Anypoint Code Builder or Studio canvas.
+2.  In the **General** properties tab for the operation, enter these values:
+    - **Data**
+
+      The plain text prompt to send to the in-memory vector store, which is converted into embedding
+      and used for semantic search to find similar text segments.
+
+    - **Store Name**
+
+      Contains the full file path for the embedding store to be saved. If the file already exists,
+      it is overwritten. Ensure the file path is accessible.
+
+    - **Get Latest**
+
+      If true, the store file is loaded each time before running this operation, which might slow
+      down performance. It is best to use this flag only when building the knowledge store. After
+      your app is deployed, set it to false for better performance.
+
+This is the XML configuration for this operation:
+
+```xml
+<ms-aichain:embedding-get-info-from-store
+    doc:name="Embedding get info from store"
+    doc:id="913ed660-0b4a-488a-8931-26c599e859b5"
+    config-ref="MuleSoft_AI_Chain_Config"
+    storeName='#["/Users/john.wick/Desktop/mac-demo/stores/" ++ payload.storeName]'
+    getLatest="true">
+    <ms-aichain:data><![CDATA[#[payload.prompt]]]></ms-aichain:data>
+</ms-aichain:embedding-get-info-from-store>
+```
+
+## Output Configuration
+
+This operation returns a JSON payload that contains the main LLM response, along with a list of
+relevant sources retrieved from the knowledge store. Each source includes information such as the
+file path, file name, and a segment of relevant text. Additionally, token usage and query-related
+metadata are provided separately as attributes.
+
+This is an example response of the JSON payload:
+
+```json
+{
+  "response": "Runtime Manager is a feature within CloudHub that provides scalability, workload distribution, and added reliability to applications.",
+  "sources": [
+    {
+      "absoluteDirectoryPath": "/Users/john.wick/Documents/Downloads/patch 8",
+      "fileName": "docs-runtime-manager__cloudhub_modules_ROOT_pages_cloudhub-fabric.adoc",
+      "textSegment": "= CloudHub High Availability Features..."
+    }
+  ]
+}
+```
+
+Additionally, token usage and query-related metadata are returned separately as attributes, for
+example:
+
+```json
+{
+  "tokenUsage": { (1)
+      "outputCount": 89,
+      "totalCount": 702,
+      "inputCount": 613
+  },
+  "additionalAttributes": { (2)
+      "getLatest": "true",
+      "question": "What is MuleChain",
+      "storeName": "/Users/john.wick/Downloads/knowledge-store"
+  }
+}
+```
+
+<table><tbody><tr><td><i data-value="1"></i><b>1</b></td><td>tokenUsage: Provides information on the token usage for the operation:<div><ul><li><p><code>outputCount</code></p><div><p>Number of tokens generated in the response <code>totalCount</code></p></div><div><p>Total number of tokens processed for the entire operation, including input and output</p></div></li><li><p><code>inputCount</code></p><div><p>Number of tokens processed from the input query or document</p></div></li></ul></div></td></tr><tr><td><i data-value="2"></i><b>2</b></td><td><code>additionalAttributes</code> includes metadata related to the query and store:<div><ul><li><p><code>getLatest</code></p><div><p>Indicates whether the knowledge store is reloaded for each operation (true/false).</p></div></li><li><p><code>question</code></p><div><p>The original query or question submitted by the user.</p></div></li><li><p><code>storeName</code></p><div><p>The path or name of the knowledge store used in the operation.</p></div></li></ul></div></td></tr></tbody></table>
+
+## See Also
+
+- [Using Anypoint Code Builder to Configure a Connector](../../connectors/introduction/intro-config-use-acb)
+- [Using Studio to Configure a Connector](../../connectors/introduction/intro-config-use-studio)
+- [MuleSoft AI Chain Connector Overview](./)
+- [MuleSoft AI Chain Connector Reference](mulesoft-ai-chain-connector-reference)
+- [Salesforce Help](https://help.salesforce.com)
+
+---
+product: MuleSoft AI Chain Connector
+version: 1.0
+is-latest-version: true
+---
+
+# Configuring Image Generation Operations
+
+> For the full documentation index, see: https://docs.mulesoft.com/llms.txt
+
+## Configure the Image Read Operation
+
+The **Image read** operation reads and interprets an image based on a prompt. Currently, MuleSoft AI
+Chain Connector supports only OpenAI Image Models.
+
+To configure the **Image read** operation:
+
+1.  Select the operation on the Anypoint Code Builder or Studio canvas.
+2.  In the **General** properties tab for the operation, enter these values:
+    - **Data**
+
+      Contains the prompt for the operation.
+
+    - **ContextUrl**
+
+      Contains the URL to the image file to read.
+
+This is the XML configuration for this operation:
+
+```xml
+<ms-aichain:image-read
+  doc:name="Image read"
+  doc:id="16cac2ce-def9-41e2-aaff-0f9c33d622f1"
+  config-ref="MuleSoft_AI_Chain_Config"
+  contextURL="#[payload.imageUrl]">
+  <ms-aichain:data><![CDATA[#[payload.prompt]]]></ms-aichain:data>
+</ms-aichain:image-read>
+```
+
+### Output Configuration
+
+This operation responds with a JSON payload containing the main LLM response. Additionally,
+attributes such as token usage are included as part of the metadata (attributes), but not within the
+main payload.
+
+This is an example response of the JSON payload:
+
+```json
+{
+  "response": "The image depicts a group of men in what appears to be a stadium or arena setting. They are standing in the stands, with some looking agitated or engaged in a discussion."
+}
+```
+
+Along with the JSON payload, the operation also returns attributes, which include information about
+token usage, for example:
+
+```json
+{
+  "attributes": {
+    "tokenUsage": {
+      "outputCount": 87,
+      "totalCount": 187,
+      "inputCount": 100
+    },
+    "additionalAttributes": {}
+  }
+}
+```
+
+## Configure the Image Generate Operation
+
+The **Image generate** operation generates an image based on a prompt sent to the LLM. Currently,
+MuleSoft AI Chain Connector supports only OpenAI Image Models.
+
+To configure the **Image generate** operation:
+
+1.  Select the operation on the Studio canvas.
+2.  In the **General** properties section, configure the **Data** field with the prompt for
+    generating the image, for example, `payload.prompt`.
+
+This is the XML configuration for this operation:
+
+```xml
+<ms-aichain:image-generate
+  doc:name="Image generate"
+  doc:id="a057ad09-533f-42e9-bfd6-00014db6cec8"
+  config-ref="MuleSoft_AI_Chain_Config">
+  <ms-aichain:data><![CDATA[#[payload.prompt]]]></ms-aichain:data>
+</ms-aichain:image-generate>
+```
+
+### Output Configuration
+
+This operation responds with a JSON payload containing the URL of the generated image, for example:
+
+```json
+{
+  "response": "https://oaidalleapiprodscus.blob.core.windows.net/private/org-dP8odnP25FlwTi1fOMr1X7vO/user-Jyi0vNlYu4mjEBZl9Mu1lXBW/img-bEO12CWIRI7CkGUjfz5ajAlS.png"
+}
+```
+
+## See Also
+
+- [Using Anypoint Code Builder to Configure a Connector](../../connectors/introduction/intro-config-use-acb)
+- [Using Studio to Configure a Connector](../../connectors/introduction/intro-config-use-studio)
+- [MuleSoft AI Chain Connector Overview](./)
+- [MuleSoft AI Chain Connector Reference](mulesoft-ai-chain-connector-reference)
+- [Salesforce Help](https://help.salesforce.com)
+
+---
+product: MuleSoft AI Chain Connector
+version: 1.0
+is-latest-version: true
+---
+
+# Configuring RAG Operations
+
+> For the full documentation index, see: https://docs.mulesoft.com/llms.txt
+
+Retrieval-Augmented Generation (RAG) is a technique for enhancing AI-generated outputs by retrieving
+relevant content, and using it to augment AI prompts with additional context. By grounding LLMs with
+this additional information, they can provide more accurate and reliable responses.
+
+## Configure the RAG Load Document Operation
+
+The **RAG load document** operation retrieves information based on a plain text prompt from an
+in-memory embedding store.
+
+To configure the **RAG load document** operation:
+
+1.  Select the operation on the Anypoint Code Builder or Studio canvas.
+2.  In the **General** properties tab for the operation, enter these values:
+    - **Data**
+
+      The prompt to send to the LLM and the embedding store to respond to.
+
+    - **Context Path**
+
+      Contains the full file path for the document to ingest into the embedding store. Ensure the
+      file path is accessible.
+
+      You can also use a DataWeave expression for this field, for example:
+
+      ```dataweave
+      mule.home ++ "/apps/" ++ app.name ++ "/customer-service.pdf"
+      ```
+
+3.  In the **Context** section for the operation, select the **File Type**:
+    - **text**
+
+      Text files, such as JSON, XML, TXT, and CSV.
+
+    - **URL**
+
+      A single URL pointing to web content to ingest.
+
+This is the XML configuration for this operation:
+
+```xml
+<ms-aichain:rag-load-document
+  doc:name="RAG load document"
+  doc:id="3d3edd66-4970-4dad-a5bf-2a8eae123da4"
+  config-ref="MAC_AI_Llm_configuration"
+  data="#[payload.prompt]"
+  contextPath="#[payload.contextPath]"
+/>
+```
+
+## Output Configuration
+
+This operation responds with a JSON payload that contains the main LLM response. Additionally,
+attributes such as token usage are included as part of the metadata (attributes), but not within the
+main payload.
+
+This is an example response of the JSON payload:
+
+```json
+{
+  "response": "Wakanda, a technologically advanced and environmentally conscious nation in Africa, is renowned for its unique integration of ancient traditions with cutting-edge innovations, powered by the rare metal Vibranium. With a population of 12.5 million, it emphasizes sustainable growth, quality education, and healthcare, while maintaining a zero carbon footprint through advanced eco-tech solutions. Despite its peaceful nature, Wakanda's formidable military and cultural heritage, led by King T’Challa and the Dora Milaje, ensure its resilience and unity as a symbol of progress and tradition."
+}
+```
+
+The operation also returns attributes that aren’t within the main JSON payload, which include
+information about token usage, for example:
+
+```json
+{
+  "tokenUsage": {
+    "outputCount": 9,
+    "totalCount": 18,
+    "inputCount": 9
+  },
+  "additionalAttributes": {}
+}
+```
+
+- `tokenUsage`
+
+  Token usage metadata returned as attributes
+
+- `outputCount`
+
+  Number of tokens used to generate the output
+
+- `totalCount`
+
+  Total number of tokens used for input and output
+
+- `inputCount`
+
+  Number of tokens used to process the input
+
+## See Also
+
+- [Using Anypoint Code Builder to Configure a Connector](../../connectors/introduction/intro-config-use-acb)
+- [Using Studio to Configure a Connector](../../connectors/introduction/intro-config-use-studio)
+- [MuleSoft AI Chain Connector Overview](./)
+- [MuleSoft AI Chain Connector Reference](mulesoft-ai-chain-connector-reference)
+- [Salesforce Help](https://help.salesforce.com)
+
+---
+product: MuleSoft AI Chain Connector
+version: 1.0
+is-latest-version: true
+---
+
+# Configuring Sentiment Operations
+
+> For the full documentation index, see: https://docs.mulesoft.com/llms.txt
+
+## Configure the Sentiment Analyzer Operation
+
+Use the **Sentiment analyzer** operation to send a simple prompt request to the configured LLM. This
+operation uses a plain text prompt as input and responds with a sentiment for the input text. The
+sentiment value can be NEUTRAL, POSITIVE, or NEGATIVE.
+
+To configure the **Sentiment analyzer** operation:
+
+1.  Select the operation on the Studio canvas.
+2.  In the **General** properties section, enter plain text to analyze for its sentiment in the
+    **Prompt** field.
+
+This is the XML configuration for this operation:
+
+```xml
+<ms-aichain:sentiment-analyze
+  doc:name="Sentiment analyze"
+  doc:id="cad4ef27-5c85-47f7-a68c-f666809b0846"
+  config-ref="MAC_AI_Llm_configuration"
+  data="#[payload.inputText]"
+/>
+```
+
+### Output Configuration
+
+This operation responds with a JSON payload that contains the sentiment of the input text.
+Additionally, attributes such as token usage and sentiment details are included as part of the
+metadata (attributes) but not within the main payload.
+
+This is an example response of the JSON payload:
+
+```json
+{
+  "response": "POSITIVE"
+}
+```
+
+Along with the JSON payload, the operation returns attributes, which include information about token
+usage, for example:
+
+```json
+{
+  "tokenUsage": {
+    "outputCount": 2,
+    "totalCount": 39,
+    "inputCount": 37
+  },
+  "additionalAttributes": {
+    "isPositive": "false"
+  }
+}
+```
+
+## See Also
+
+- [Using Anypoint Code Builder to Configure a Connector](../../connectors/introduction/intro-config-use-acb)
+- [Using Studio to Configure a Connector](../../connectors/introduction/intro-config-use-studio)
+- [MuleSoft AI Chain Connector Overview](./)
+- [MuleSoft AI Chain Connector Reference](mulesoft-ai-chain-connector-reference)
+- [Salesforce Help](https://help.salesforce.com)
+
+---
+product: MuleSoft AI Chain Connector
+version: 1.0
+is-latest-version: true
+---
+
+# Configuring Tools Operations
+
+> For the full documentation index, see: https://docs.mulesoft.com/llms.txt
+
+## Before You Begin
+
+To use Tools operations, you must create a `tools.config.json` file that includes all the necessary
+API information for the operation to execute APIs successfully, for example:
+
+```json
+[
+  {
+    "action": "Execute POST requests for API endpoints.",
+    "url": "http://check-inventory-material.cloudhub.io/mmbe",
+    "name": "Check Inventory",
+    "method": "POST",
+    "headers": "Basic XXX",
+    "example-payload": "{\n \"materialNo\": \"paramValue\"}",
+    "query": [
+      "Check inventory in SAP",
+      "Check Stock Overview",
+      "Show product availability for MULETEST0",
+      "Check the inventory for MULETEST0",
+      "Check Stock for 400-110"
+    ],
+    "description": "Check inventory details for material in SAP by providing the materialNo as input for paramValue. Please use the materialNo and not materialNumber. This action applies whenever users' intent is 'Stock overview', 'product availability', 'Inventory', 'available stock'. Use the headers to perform the request."
+  },
+  {
+    "action": "Execute GET requests for API endpoints.",
+    "url": "https://anypoint.mulesoft.com/mocking/api/v1/sources/exchange/assets/612eb739-4266-4f4c-bf2f-29953c153d80/accounts-api/1.0.1/m/accounts",
+    "name": "Show Accounts",
+    "method": "GET",
+    "headers": "",
+    "example-payload": "{}",
+    "query": ["Get all accounts", "Show all accounts from CRM"],
+    "description": "Get all accounts from a CRM. This action applies whenever users' intent is 'CRM accounts', 'customers', 'customer accounts', 'accounts'."
+  },
+  {
+    "action": "Execute GET requests for API endpoints.",
+    "url": "https://anypoint.mulesoft.com/mocking/api/v1/sources/exchange/assets/7b99cead-a984-497b-9e6c-c16a3b4dcb76/employee-api/1.0.1/m/employees",
+    "name": "Show Employees",
+    "method": "GET",
+    "headers": "",
+    "example-payload": "{}",
+    "query": [
+      "Get all employee information",
+      "Show employees for the country Switzerland",
+      "How many employees do we have",
+      "Show a list of all employees"
+    ],
+    "description": "Get all information about employees. This action applies whenever users' intent is 'employees', 'workforce'."
+  }
+]
+```
+
+Each object in the tools array represents a tool that the autonomous agent can use, so it is
+important to describe each field as accurately as possible.
+
+- `action`
+
+  This field supports the following options:
+  - `Execute GET` requests for API endpoints.
+  - `Execute POST` requests for API endpoints.
+
+- `url`
+
+  The complete URL to the endpoint, including the resource path.
+
+- `name`
+
+  The name of the action in natural language.
+
+- `method`
+
+  The HTTP method for the endpoint. Only POST and GET are supported.
+
+- `headers`
+
+  The HTTP headers required for authorization to the endpoint. Only Basic Auth is supported.
+
+- `example-payload`
+
+  The example payload in JSON format.
+
+- `query`
+
+  Example queries a user might use to invoke this action.
+
+- `description`
+
+  A detailed description of how to use the tool. The description should be comprehensive enough for
+  the LLM to understand its purpose and usage.
+
+Ensure that the file path to the `tools.config.json` is accessible to the application at runtime.
+
+## Configure the Tools Use AI Service Operation
+
+The **Tools use AI service** operation is useful if you want to create autonomous agents that can
+use external tools whenever a prompt can’t be answered directly by the AI model.
+
+To configure the **Tools use AI service** operation:
+
+1.  Select the operation on the Anypoint Code Builder or Studio canvas.
+2.  In the **General** properties tab for the operation, enter these values:
+    - **Data**
+
+      The prompt to send to the LLM.
+
+    - **Tool Config**
+
+      The full file path to the `tools.config.json` file. Ensure the file path is accessible.
+
+You can also use a DataWeave expression for this field, for example:
+
+```dataweave
+mule.home ++ "/apps/" ++ app.name ++ "/tools.config.json"
+```
+
+This is the XML configuration for this operation:
+
+```xml
+<ms-aichain:tools-use-ai-service
+  doc:name="Tools use AI service"
+  doc:id="910f744f-e359-4e39-afd1-3fb932c5fc53"
+  config-ref="MAC_AI_Llm_configuration"
+  data="#[payload.prompt]"
+  toolConfig='#[mule.home ++ "/apps/" ++ app.name ++ "/tools.config.json"]'
+/>
+```
+
+### Output Configuration
+
+This operation responds with a JSON payload that contains the main LLM response. Additionally,
+attributes such as token usage and tool usage (boolean value) are included as part of the
+attributes, but not within the main payload.
+
+This is an example response of the JSON payload if the prompt is "What is the capital of
+Switzerland?":
+
+```json
+{
+  "response": "The capital of Switzerland is Bern."
+}
+```
+
+If the prompt requires accessing external data through a tool, for example, "Show me the latest
+account created in Salesforce", the AI model uses the configured tool to fetch the information,
+resulting in:
+
+```json
+{
+  "response": "The latest account created in Salesforce is:\n\n- **Name:** MuleTalks\n- **Id:** 0010600002JKf42AAD\n- **Created Date:** 2024-07-10T20:21:36.000Z\n\nIf you have any further questions or need additional assistance, feel free to ask!"
+}
+```
+
+Along with the JSON payload, the operation returns attributes, which include information about token
+and tool usage, for example:
+
+```json
+{
+    "tokenUsage": { (1)
+        "outputCount": 9,
+        "totalCount": 18,
+        "inputCount": 9
+    },
+    "additionalAttributes": { (2)
+        "toolsUsed": "true"
+    }
+}
+```
+
+<table><tbody><tr><td><i data-value="1"></i><b>1</b></td><td>tokenUsage: Provides information on the token usage for the operation:<div><ul><li><p><code>outputCount</code></p><div><p>Number of tokens generated in the response</p></div></li><li><p><code>totalCount</code></p><div><p>Total number of tokens processed for the entire operation, including input and output</p></div></li><li><p><code>inputCount</code></p><div><p>Number of tokens processed from the input query or document</p></div></li></ul></div></td></tr><tr><td><i data-value="2"></i><b>2</b></td><td><code>additionalAttributes</code> includes the boolean value for <code>toolsUsed</code>:<div><ul><li><p><code>true</code></p><div><p>External tools, such as APIs or integrations, were used to gather or generate the response.</p></div></li><li><p><code>false</code></p><div><p>No external tools were used, and the response was based on internal knowledge only.</p></div></li></ul></div></td></tr></tbody></table>
+
+## See Also
+
+- [Using Anypoint Code Builder to Configure a Connector](../../connectors/introduction/intro-config-use-acb)
+- [Using Studio to Configure a Connector](../../connectors/introduction/intro-config-use-studio)
+- [MuleSoft AI Chain Connector Overview](./)
+- [MuleSoft AI Chain Connector Reference](mulesoft-ai-chain-connector-reference)
+- [Salesforce Help](https://help.salesforce.com)
+
+---
+product: MuleSoft AI Chain Connector
+version: 1.0
+is-latest-version: true
+---
+
+# MuleSoft AI Chain Connector 1.0
+
+> For the full documentation index, see: https://docs.mulesoft.com/llms.txt
+
+Anypoint Connector for MuleSoft AI Chain (MuleSoft AI Chain Connector) helps developers design,
+build, and manage AI agents within Anypoint Platform. It provides the tools and support to integrate
+Large Language Models (LLMs), vector stores, and other advanced AI services into MuleSoft
+applications.
+
+MuleSoft AI Chain Connector supports 15 operations, categorized into:
+
+- Agent
+- Chat
+- Embeddings
+- Image generation
+- RAG
+- Sentiment
+- Tools
+
+For information about compatibility and fixed issues, see the MuleSoft AI Chain Connector release
+notes.
+
+## Before You Begin
+
+To use this connector, you must be familiar with:
+
+- Anypoint Connectors
+- Mule runtime engine (Mule)
+- Elements and global elements in a Mule flow
+- How to create a Mule app using Anypoint Code Builder or Anypoint Studio
+
+Before creating an app, you must have:
+
+- Java 17
+- Apache Maven
+- Credentials to access the MuleSoft AI Chain Connector target resource
+- Anypoint Platform
+- The latest versions of Anypoint Code Builder or Anypoint Studio
+
+## Common Use Cases for the Connector
+
+### Agent Operations
+
+Some common use cases for Agent operations include:
+
+- Customer Service Agents
+
+  Enhance customer service by providing case summaries, case classifications, large dataset
+  summaries, and more.
+
+- Sales Operation Agents
+
+  Assist sales teams in writing sales emails, summarizing cases for specific accounts, assessing the
+  probability of closing deals, and more.
+
+- Marketing Agents
+
+  Support marketing teams in generating product descriptions, creating newsletters, planning social
+  media campaigns, and more.
+
+### Chat Operations
+
+Some common use cases for Chat operations include:
+
+- Basic chatbots that answer simple user prompts.
+- Customer service queries that provide direct answers to frequently asked questions.
+- Customer support chats that retain the context of the ongoing support conversations.
+- Multi-user chat applications that maintain the conversation history for different users.
+- Personal assistants that keep track of user interactions to provide more relevant responses.
+
+### Embeddings Operations
+
+Some common use cases for Embeddings operations include:
+
+- Creating a new in-memory vector store for storing document embeddings.
+- Exporting an in-memory embedding to a physical file for persistence across sessions.
+- Querying a knowledge store with a plain text prompt and receiving a refined response powered by an
+  LLM.
+- Retrieving and interpreting data from documents in an embedding store, with enhanced context from
+  the LLM.
+- Adding documents, such as PDFs and text files, into an embedding store for future retrieval.
+- Adding a folder for documents, such as PDFs and text files, into an embedding store for future
+  retrieval.
+- Ingesting documents from a specific directory into an in-memory embedding store for contextual
+  analysis.
+- Querying a vector store for specific information using semantic search.
+- Retrieving multiple relevant documents or text segments from an embedding store based on a given
+  prompt.
+
+### Image Generation Operations
+
+Some common use cases for Image operations include:
+
+- Analyzing images in business reports, presentations, or customer service scenarios.
+- Generating content describing images for blog posts, articles, or social media.
+- Extracting visual insights from images in research or design projects.
+- Creating visuals for marketing and advertising campaigns based on specific descriptions.
+- Generating images for blog posts, articles, or social media based on given prompts.
+- Prototyping and design, such as quickly generating concept images from textual descriptions.
+
+### RAG Operations
+
+Use Retrieval-Augmented Generation (RAG) operations to retrieve information from a document based on
+a plain text prompt.
+
+Some common use cases for Retrieval-Augmented Generation (RAG) operations include:
+
+- Knowledge Management
+
+  Extract specific information from documents stored in a knowledge base.
+
+- Customer Support
+
+  Retrieve relevant data from customer service documents to assist with inquiries.
+
+- Research
+
+  Access information from research papers or documents based on specific queries.
+
+### Sentiment Operations
+
+Use sentiment operations to analyze the sentiment of text, such as for:
+
+- Customer Feedback Analysis
+
+  Determine whether customer feedback is positive, negative, or neutral.
+
+- Social Media Monitoring
+
+  Analyze the sentiment of social media posts or comments to gauge public opinion.
+
+- Market Research
+
+  Assess the sentiment of survey responses or market research data.
+
+### Tools Operations
+
+Some common use cases for Tools operations include:
+
+- Automating Routine Tasks
+
+  Create autonomous agents that handle routine tasks by calling appropriate APIs.
+
+- Customer Support
+
+  Automate responses to common queries by integrating tools that provide necessary information.
+
+- Inventory Management
+
+  Check inventory levels or order status based on user prompts.
+
+- Employee Management
+
+  Retrieve employee information or manage employee-related tasks through API calls.
+
+- Sales and Marketing
+
+  Access CRM data or manage leads and accounts efficiently using predefined tools.
+
+## Next Step
+
+After you complete the prerequisites, you are ready to create an app and configure the connector
+using [Anypoint Studio](mulesoft-ai-chain-connector-studio) or
+[Anypoint Code Builder](mulesoft-ai-chain-connector-config-acb).
+
+## See Also
+
+- [Introduction to Anypoint Connectors](../../connectors/introduction/introduction-to-anypoint-connectors)
+- [Using Anypoint Code Builder to Configure a Connector](../../connectors/introduction/intro-config-use-acb)
+- [Using Studio to Configure a Connector](../../connectors/introduction/intro-config-use-studio)
+- [MuleSoft AI Chain Connector Reference](mulesoft-ai-chain-connector-reference)
+- [MuleSoft AI Chain - Additional Configuration Information](mulesoft-ai-chain-additional-config)
+- [Salesforce Help](https://help.salesforce.com)
+
+---
+product: MuleSoft AI Chain Connector
+version: 1.0
+is-latest-version: true
+---
+
+# MuleSoft AI Chain - Additional Configuration Information
+
+> For the full documentation index, see: https://docs.mulesoft.com/llms.txt
+
+MuleSoft AI Chain Connector supports 15 operations, categorized into:
+
+- [Agent](configuring-agent-operations)
+- [Chat](configuring-chat-operations)
+- [Embeddings](configuring-embeddings-operations)
+- [Image generation](configuring-image-generation-operations)
+- [RAG](configuring-rag-operations)
+- [Sentiment](configuring-sentiment-operations)
+- [Tools](configuring-tools-operations)
+
+---
+product: MuleSoft AI Chain Connector
+version: 1.0
+is-latest-version: true
+---
+
+# Using Anypoint Code Builder to Configure MuleSoft AI Chain Connector
+
+> For the full documentation index, see: https://docs.mulesoft.com/llms.txt
+
+**Open Beta Release**: The **cloud IDE is in open beta**. Any use of Anypoint Code Builder in its
+beta state is subject to the applicable beta services terms and conditions, available from the IDE.
+
+To use Anypoint Code Builder to configure a connector or module, create a basic integration project
+in Anypoint Code Builder, add connectors and other components to your Mule application to process
+your business logic, and configure the attributes.
+
+## Before You Begin
+
+Before creating an integration project, you must:
+
+- [Set up and access the Anypoint Code Builder web or desktop IDE](../../anypoint-code-builder/start-acb)
+- Have credentials to access the connector’s API
+- Ensure that the Visual Studio Code Extension Pack for Java is installed.
+
+To use this connector, you must be familiar with:
+
+- The connector’s API
+- Anypoint Connectors
+- Mule runtime engine (Mule)
+
+## Create a New Integration Project
+
+To create a new integration project:
+
+1.  In the activity bar of the IDE, click the
+    ![Anypoint Code Builder icon](../../connectors/_images/acb-icon-ms-logo.png) (**Anypoint Code
+    Builder**) icon.
+2.  From **Quick Actions**, click **Develop an Integration**:
+
+    ![Develop an Integration link highlighted in the Getting started section](../../anypoint-code-builder/_images/develop-integration-option-mat.png)
+
+3.  Complete the following in the **Develop an Integration** form:
+
+    <table><colgroup><col> <col></colgroup><thead><tr><th>Attribute</th><th>Value</th></tr></thead><tbody><tr><td><div><div><p><strong>Project Name</strong></p></div></div></td><td><div><div><p>Unique name for your project.</p></div><div><p>This name is used as the title and name of the integration project file. For example, if the project name is "Salesforce Integration," the project file name is <code>salesforce-integration</code>.</p></div></div></td></tr><tr><td><div><div><p><strong>Project Location</strong></p></div></div></td><td><div><div><p>Your home directory or another directory you create. Click <strong>Browse</strong> to select a different directory for the integration project.</p></div><div><p>Don’t create the project within another project directory.</p></div><div><p>See <a href="../../anypoint-code-builder/start-add-folders">Adding Folders to Your Home Directory</a>.</p></div></div></td></tr></tbody></table>
+
+4.  Select the type of project to create by selecting either the **Empty Project** or **Template or
+    Example** card.
+5.  Select the **Mule runtime** and **Java Version** for your app.
+6.  Click **Create Project**.
+
+## Add Components to Your Project
+
+Add components to your integration project to build a flow:
+
+1.  In the **Explorer** view, open the XML file for your project, such as `my-project-name.xml`.
+2.  Select **Build a Flow** from the start card to create an empty flow:
+
+    ![Anypoint Code Builder canvas with starting cards with the options to start from scratch, build a flow, or build a subflow](../../connectors/_images/acb-build-flow.png)
+
+3.  Change the name of the flow:
+    1.  Click **Flow**.
+    2.  Click the edit icon.
+
+        ![Arrow pointing to the flow name edit pencil icon](../../connectors/_images/acb-change-flow-name.png)
+
+    3.  Enter the flow name, and click the checkmark.
+    4.  In the canvas UI, click the
+        ![Add component icon](../../anypoint-code-builder/_images/icon-plus.png) (**Add component**)
+        icon.
+    5.  In the **Add Component** panel, search for and select your component from the results. The
+        following example shows the **Listener** component from the **HTTP** search results:
+
+        ![Listener component highlighted in the Add Component section](../../anypoint-code-builder/_images/main-tutorial-add-first-listener.png)
+
+        The configuration XML file now includes the XML for the HTTP Listener into the `<flow/>`
+        element, for example:
+
+        ```XML
+        <flow name="getFlights" >
+          <http:listener path="" config-ref="" doc:name="Listener" doc:id="ojzfry" />
+        </flow>
+        ```
+
+## Configure the Trigger For the Flow
+
+A trigger (source) starts the flow when specified conditions are met. If a connector has its own
+associated sources, you can use a connector-specific trigger to initiate the flow. Each connector
+trigger has a unique configuration.
+
+You can configure the following sources for this connector:
+
+- **HTTP > Listener**
+
+  Initiates a flow each time it receives a request on the configured host and port
+
+- **Scheduler**
+
+  Initiates a flow when a time-based condition is met
+
+For example, to configure an HTTP Listener trigger, follow these steps:
+
+1.  Click the **Listener** component on the canvas UI.
+2.  (Optional) Click the edit icon to change the name of the **Listener** component.
+3.  (Optional) If you created a configuration file for the connector, select it.
+4.  In the **General** tab, in the **Path** field, enter the relative path for the path set in the
+    HTTP configuration element. See
+    [Configure Paths](../../http-connector/latest/http-listener-ref#configure-paths).
+5.  Select the **Advanced** tab to configure the following attributes:
+
+    <table><colgroup><col> <col> <col></colgroup><thead><tr><th>Attribute</th><th>Description</th><th>Required</th></tr></thead><tbody><tr><td><p>Allowed methods</p></td><td><p>To allow all HTTP methods (default), do not define this attribute. To restrict certain methods, specify all allowed HTTP methods, for example, <code>GET, POST</code>, as a comma-separated list.</p></td><td><p>No</p></td></tr><tr><td><p>Response streaming mode</p></td><td><p>Whether to use streaming when the response is sent.</p></td><td><p>No</p></td></tr><tr><td><p>Output MIME type</p></td><td><p>MIME type of the payload that this component outputs.</p></td><td><p>No</p></td></tr><tr><td><p>Parameters</p></td><td><p>Appends a key-value pair for a reader property to the value of the Output MIME attribute. Multiple key-value pairs are allowed.</p></td><td><p>No</p></td></tr><tr><td><p>Output encoding</p></td><td><p>Encoding of the payload that this component outputs.</p></td><td><p>No</p></td></tr><tr><td><p>Streaming Strategy</p></td><td><p>Configures the way data streams are consumed in Mule apps.</p></td><td><p>No</p></td></tr><tr><td><p>Primary node only</p></td><td><p>Select this option to execute the <strong>Listener</strong> trigger on the primary node only when running in a cluster.</p></td><td><p>No</p></td></tr><tr><td><p>Redelivery policy</p></td><td><p>Configures the redelivery policy for executing requests that generate errors. You can add a redelivery policy to any source in a flow.</p></td><td><p>No</p></td></tr><tr><td><p>Reconnection strategy</p></td><td><p>When an operation in a Mule application fails to connect to an external server, the default behavior is for the operation to fail immediately and return a connectivity error. You can modify the default behavior by configuring the reconnection strategy for the operation.</p></td><td><p>No</p></td></tr><tr><td><p>Response</p></td><td><p>See <a href="../../http-connector/latest/http-documentation#HttpResponseAttributes">HTTP Response Attributes</a>.</p></td><td><p>No</p></td></tr><tr><td><p>Error Response</p></td><td><p>HTTP error response returns a status code for the error.</p></td><td><p>No</p></td></tr><tr><td><p>Body</p></td><td><p>Body of the error message.</p></td><td><p>No</p></td></tr><tr><td><p>Headers</p></td><td><p>Headers to include in the error message.</p></td><td><p>No</p></td></tr><tr><td><p>Status code</p></td><td><p>Status code of the error response, for example, <code>500</code>.</p></td><td><p>No</p></td></tr><tr><td><p>Reason phrase</p></td><td><p>Reason for the error, for example, <code>Gateway Timeout</code> or <code>Internal Server Error</code>.</p></td><td><p>No</p></td></tr></tbody></table>
+
+## Add the Connector to Your Integration Project
+
+1.  In the Explorer view, open the configuration XML file for your project, such as
+    `my-project-name.xml`.
+2.  Click the
+    ![Show Mule graphical mode icon](../../anypoint-code-builder/_images/icon-tree-view.png) (**Show
+    Mule graphical mode**) icon in the activity bar to open the canvas UI if it doesn’t open
+    automatically.
+3.  Add the connector the same way you added other components from the canvas UI:
+    1.  In the canvas UI, click the
+        ![Add component icon](../../anypoint-code-builder/_images/icon-plus.png) (**Add component**)
+        icon.
+    2.  In the **Add Component** panel, click **Connectors**.
+
+4.  Click the
+    ![Search in Exchange icon](../../anypoint-code-builder/_images/icon-search-exchange.png)
+    (**Search in Exchange**) toggle:
+
+    ![Search in Exchange toggle](../../anypoint-code-builder/_images/int-connector-search-exchange.png)
+
+5.  Enter `mulesoft ai chain` in the search box.
+6.  Select the connector to add it to your project.
+
+Adding a connector to an integration project does not make that connector available to other
+projects in your Anypoint Code Builder workspace.
+
+## Add a Global Configuration
+
+1.  In the configuration XML, place your cursor before the `<flow/>` element and type `ms-aichain`.
+
+    Ensure that the cursor is not inside the `<flow/>` element.
+
+2.  Select the `ms-aichain:config` snippet:
+
+    The snippet adds the following code:
+
+    ```xml
+    <ms-aichain:config llmType="#[]" configType="#[]" filePath="#[]" modelName="#[]" name="name" />
+    ```
+
+3.  Add the attributes to complete the configuration, for example:
+
+    ```xml
+    <ms-aichain:config configType="Environment Variables" filePath="-" llmType="OPENAI" modelName="gpt-4o" name="MuleSoft_AI_Chain_Config">
+    </ms-aichain:config>
+    ```
+
+    This example shows a flow named "Define_Prompt" with two global elements defined
+    (`http:listener-config` and `ms-aichain:config`)
+
+    ```xml
+     <http:listener-config basePath="/path" name="HTTP-Listener-config">
+        <http:listener-connection host="0.0.0.0" port="8081">
+        </http:listener-connection>
+      </http:listener-config>
+      <ms-aichain:config configType="Environment Variables" filePath="-" llmType="OPENAI" modelName="gpt-4o" name="MuleSoft_AI_Chain_Config"></ms-aichain:config>
+      <flow name="Define_Prompt">
+    ```
+
+## Configure Additional Connector Fields
+
+After you configure a global element for the connector, configure the other required fields. The
+required fields vary depending on which connector actions you use.
+
+For more information about configuring MuleSoft AI Chain Connector actions, see
+[MuleSoft AI Chain Connector - Additional Configuration Information](mulesoft-ai-chain-additional-config).
+
+## See Also
+
+- [Introduction to Anypoint Connectors](../../connectors/introduction/introduction-to-anypoint-connectors)
+- [MuleSoft AI Chain Connector Reference](mulesoft-ai-chain-connector-reference)
+- [MuleSoft AI Chain - Additional Configuration Information](mulesoft-ai-chain-additional-config)
+- [Salesforce Help](https://help.salesforce.com)
+
+---
+product: MuleSoft AI Chain Connector
+version: 1.0
+is-latest-version: true
+---
+
+# MuleSoft AI Chain Connector 1.0 Reference
+
+> For the full documentation index, see: https://docs.mulesoft.com/llms.txt
+
+The main class of an extension, is the entry point from which configurations, connection providers,
+operations and sources are declared.
+
+## Configuration
+
+Default Configuration for MuleSoft AI Chain Connector.
+
+### Parameters
+
+<table><colgroup><col> <col> <col> <col> <col></colgroup><thead><tr><th>Name</th><th>Type</th><th>Description</th><th>Default Value</th><th>Required</th></tr></thead><tbody><tr><td><p><strong>Name</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>Name for this configuration. Connectors reference the configuration with this name.</p></div></div></td><td><div></div></td><td><div><div><p>x</p></div></div></td></tr><tr><td><p><strong>LLM type</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>Large Language Model type:</p></div><div><ul><li><p>Anthropic</p></li><li><p>Azure OpenAI</p></li><li><p>GroqAI</p></li><li><p>Hugging Face</p></li><li><p>Mistral AI</p></li><li><p>Ollama</p></li><li><p>OpenAI</p></li></ul></div></div></td><td><div></div></td><td><div><div><p>x</p></div></div></td></tr><tr><td><p><strong>Config Type</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>Configuration type:</p></div><div><ul><li><p>Environment Variables</p></li><li><p>Configuration JSON</p></li></ul></div></div></td><td><div></div></td><td><div><div><p>x</p></div></div></td></tr><tr><td><p><strong>File Path</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>File path.</p></div></div></td><td><div></div></td><td><div><div><p>x</p></div></div></td></tr><tr><td><p><strong>Model Name</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>Supported model for the chosen LLM.</p></div></div></td><td><div></div></td><td><div><div><p>x</p></div></div></td></tr><tr><td><p><strong>Temperature</strong></p></td><td><div><div><p>Number</p></div></div></td><td><div><div><p>Controls the randomness of the output.</p></div></div></td><td><div><div><p>0.7</p></div></div></td><td><div></div></td></tr><tr><td><p><strong>LLM timeout</strong></p></td><td><div><div><p>Number</p></div></div></td><td><div><div><p>Timeout for the LLM request.</p></div></div></td><td><div><div><p>60 seconds</p></div></div></td><td><div></div></td></tr><tr><td><p><strong>LLM timeout unit</strong></p></td><td><div><div><p>Enumeration, one of:</p></div><div><ul><li><p>NANOSECONDS</p></li><li><p>MICROSECONDS</p></li><li><p>MILLISECONDS</p></li><li><p>SECONDS</p></li><li><p>MINUTES</p></li><li><p>HOURS</p></li><li><p>DAYS</p></li></ul></div></div></td><td><div><div><p>Time unit to use for the LLM timeout.</p></div></div></td><td><div><div><p>SECONDS</p></div></div></td><td><div></div></td></tr><tr><td><p><strong>Max Tokens</strong></p></td><td><div><div><p>Number</p></div></div></td><td><div><div><p>Defines the number of LLM tokens to use when generating a response.</p></div></div></td><td><div><div><p>500</p></div></div></td><td><div></div></td></tr><tr><td><p><strong>Name</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>ID used to reference this configuration.</p></div></div></td><td><div></div></td><td><div><div><p>x</p></div></div></td></tr><tr><td><p><strong>Expiration Policy</strong></p></td><td><div><div><p><a href="#ExpirationPolicy">Expiration Policy</a></p></div></div></td><td><div><div><p>Configures the minimum amount of time that a dynamic configuration instance can remain idle before Mule considers it eligible for expiration.</p></div></div></td><td><div></div></td><td><div></div></td></tr></tbody></table>
+
+## Supported Operations
+
+- [AGENT Define Prompt Template](#AgentDefinePromptTemplate)
+- [CHAT Answer Prompt](#ChatAnswerPrompt)
+- [CHAT Answer Prompt With Memory](#ChatAnswerPromptWithMemory)
+- [EMBEDDING Get Info From Store](#EmbeddingGetInfoFromStore)
+- [EMBEDDING Get Info From Store Legacy](#EmbeddingGetInfoFromStoreLegacy)
+- [IMAGE Generate](#ImageGenerate)
+- [IMAGE Read](#ImageRead)
+- [IMAGE Read Scanned Documents](#ImageReadScannedDocuments)
+- [RAG Load Document](#RagLoadDocument)
+- [SENTIMENT Analyze](#SentimentAnalyze)
+- [TOOLS Use Ai Service](#ToolsUseAiService)
+- [TOOLS Use Ai Service Legacy](#ToolsUseAiServiceLegacy)
+
+## Operations
+
+### AGENT Define Prompt Template
+
+`<ms-aichain:agent-define-prompt-template>`
+
+Helps in defining an AI Agent configured with a prompt template
+
+#### Parameters
+
+<table><colgroup><col> <col> <col> <col> <col></colgroup><thead><tr><th>Name</th><th>Type</th><th>Description</th><th>Default Value</th><th>Required</th></tr></thead><tbody><tr><td><p><strong>Configuration</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>Name of the configuration to use.</p></div></div></td><td><div></div></td><td><div><div><p>x</p></div></div></td></tr><tr><td><p><strong>Dataset</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>Refers to the user query to act upon.</p></div></div></td><td><div><div><p>#[payload]</p></div></div></td><td><div></div></td></tr><tr><td><p><strong>Template</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>Refers to sample template used by LLM to respond adequately to the user queries.</p></div></div></td><td><div></div></td><td><div><div><p>x</p></div></div></td></tr><tr><td><p><strong>Instructions</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>This provides instructions to the LLM about how to understand and respond to the user queries.</p></div></div></td><td><div></div></td><td><div><div><p>x</p></div></div></td></tr><tr><td><p><strong>Output Mime Type</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>The MIME type of the payload that this operation outputs.</p></div></div></td><td><div></div></td><td><div></div></td></tr><tr><td><p><strong>Output Encoding</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>The encoding of the payload that this operation outputs.</p></div></div></td><td><div></div></td><td><div></div></td></tr><tr><td><p><strong>Config Ref</strong></p></td><td><div><div><p>ConfigurationProvider</p></div></div></td><td><div><div><p>Name of the configuration to use to execute this component.</p></div></div></td><td><div></div></td><td><div><div><p>x</p></div></div></td></tr><tr><td><p><strong>Streaming Strategy</strong></p></td><td><div><div><ul><li><p><a href="#RepeatableInMemoryStream">Repeatable In-Memory Stream</a></p></li><li><p><a href="#RepeatableFileStoreStream">Repeatable File Store Stream</a></p></li><li><p>Non-repeatable-stream</p></li></ul></div></div></td><td><div><div><p>Configures how Mule processes streams. Repeatable streams are the default behavior.</p></div></div></td><td><div></div></td><td><div></div></td></tr><tr><td><p><strong>Target Variable</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>Name of the variable that stores the operation’s output.</p></div></div></td><td><div></div></td><td><div></div></td></tr><tr><td><p><strong>Target Value</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>Expression that evaluates the operation’s output. The expression outcome is stored in the target variable.</p></div></div></td><td><div><div><p>#[payload]</p></div></div></td><td><div></div></td></tr></tbody></table>
+
+#### Output
+
+<table><colgroup><col> <col></colgroup><tbody><tr><td><p>Type</p></td><td><p>Any</p></td></tr><tr><td><p>Attributes Type</p></td><td><div><div><p><a href="#LlmResponseAttributes">LLM Response Attributes</a></p></div></div></td></tr></tbody></table>
+
+### For Configurations
+
+- [Configuration](#Config)
+
+### Throws
+
+- MS-AICHAIN:AI_SERVICES_FAILURE
+
+### CHAT Answer Prompt
+
+`<ms-aichain:chat-answer-prompt>`
+
+Implements a simple Chat agent to enable chat with the LLM.
+
+### Parameters
+
+<table><colgroup><col> <col> <col> <col> <col></colgroup><thead><tr><th>Name</th><th>Type</th><th>Description</th><th>Default Value</th><th>Required</th></tr></thead><tbody><tr><td><p><strong>Configuration</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>Name of the configuration to use.</p></div></div></td><td><div></div></td><td><div><div><p>x</p></div></div></td></tr><tr><td><p><strong>Prompt</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>User-defined prompt query.</p></div></div></td><td><div><div><p>#[payload]</p></div></div></td><td><div></div></td></tr><tr><td><p><strong>Output Mime Type</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>The MIME type of the payload that this operation outputs.</p></div></div></td><td><div></div></td><td><div></div></td></tr><tr><td><p><strong>Output Encoding</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>The encoding of the payload that this operation outputs.</p></div></div></td><td><div></div></td><td><div></div></td></tr><tr><td><p><strong>Config Ref</strong></p></td><td><div><div><p>ConfigurationProvider</p></div></div></td><td><div><div><p>Name of the configuration to use to execute this component.</p></div></div></td><td><div></div></td><td><div><div><p>x</p></div></div></td></tr><tr><td><p><strong>Streaming Strategy</strong></p></td><td><div><div><ul><li><p><a href="#RepeatableInMemoryStream">Repeatable In-Memory Stream</a></p></li><li><p><a href="#RepeatableFileStoreStream">Repeatable File Store Stream</a></p></li><li><p>non-repeatable-stream</p></li></ul></div></div></td><td><div><div><p>Configures how Mule processes streams. Repeatable streams are the default behavior.</p></div></div></td><td><div></div></td><td><div></div></td></tr><tr><td><p><strong>Target Variable</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>Name of the variable that stores the operation’s output.</p></div></div></td><td><div></div></td><td><div></div></td></tr><tr><td><p><strong>Target Value</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>Expression that evaluates the operation’s output. The expression outcome is stored in the target variable.</p></div></div></td><td><div><div><p>#[payload]</p></div></div></td><td><div></div></td></tr></tbody></table>
+
+### Output
+
+<table><colgroup><col> <col></colgroup><tbody><tr><td><p>Type</p></td><td><p>Any</p></td></tr><tr><td><p>Attributes Type</p></td><td><div><div><p><a href="#LlmResponseAttributes">LLM Response Attributes</a></p></div></div></td></tr></tbody></table>
+
+### For Configurations
+
+- [Configuration](#Config)
+
+### Throws
+
+- MS-AICHAIN:AI_SERVICES_FAILURE
+
+### CHAT Answer Prompt With Memory
+
+`<ms-aichain:chat-answer-prompt-with-memory>`
+
+Implements a chat memory for a defined LLM as an AI Agent. The memoryName allows the multichannel
+profile design.
+
+#### Parameters
+
+<table><colgroup><col> <col> <col> <col> <col></colgroup><thead><tr><th>Name</th><th>Type</th><th>Description</th><th>Default Value</th><th>Required</th></tr></thead><tbody><tr><td><p><strong>Configuration</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>Name of the configuration to use.</p></div></div></td><td><div></div></td><td><div><div><p>x</p></div></div></td></tr><tr><td><p><strong>Data</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>Refers to the user prompt.</p></div></div></td><td><div><div><p>#[payload]</p></div></div></td><td><div></div></td></tr><tr><td><p><strong>Memory Name</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>Name of the memory to fetch for further processing by the LLMs.</p></div></div></td><td><div></div></td><td><div><div><p>x</p></div></div></td></tr><tr><td><p><strong>Db File Path</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>Location of the file containing the memory.</p></div></div></td><td><div></div></td><td><div><div><p>x</p></div></div></td></tr><tr><td><p><strong>Max Messages</strong></p></td><td><div><div><p>Number</p></div></div></td><td><div><div><p>Maximum number of messages to analyze for that memory.</p></div></div></td><td><div></div></td><td><div><div><p>x</p></div></div></td></tr><tr><td><p><strong>Output Mime Type</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>The MIME type of the payload that this operation outputs.</p></div></div></td><td><div></div></td><td><div></div></td></tr><tr><td><p><strong>Output Encoding</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>The encoding of the payload that this operation outputs.</p></div></div></td><td><div></div></td><td><div></div></td></tr><tr><td><p><strong>Config Ref</strong></p></td><td><div><div><p>ConfigurationProvider</p></div></div></td><td><div><div><p>Name of the configuration to use to execute this component.</p></div></div></td><td><div></div></td><td><div><div><p>x</p></div></div></td></tr><tr><td><p><strong>Streaming Strategy</strong></p></td><td><div><div><ul><li><p><a href="#RepeatableInMemoryStream">Repeatable In-Memory Stream</a></p></li><li><p><a href="#RepeatableFileStoreStream">Repeatable File Store Stream</a></p></li><li><p>non-repeatable-stream</p></li></ul></div></div></td><td><div><div><p>Configures how Mule processes streams. Repeatable streams are the default behavior.</p></div></div></td><td><div></div></td><td><div></div></td></tr><tr><td><p><strong>Target Variable</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>Name of the variable that stores the operation’s output.</p></div></div></td><td><div></div></td><td><div></div></td></tr><tr><td><p><strong>Target Value</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>Expression that evaluates the operation’s output. The expression outcome is stored in the target variable.</p></div></div></td><td><div><div><p>#[payload]</p></div></div></td><td><div></div></td></tr></tbody></table>
+
+#### Output
+
+<table><colgroup><col> <col></colgroup><tbody><tr><td><p>Type</p></td><td><p>Any</p></td></tr><tr><td><p>Attributes Type</p></td><td><div><div><p><a href="#LlmResponseAttributes">LLM Response Attributes</a></p></div></div></td></tr></tbody></table>
+
+#### For Configurations
+
+- [Configuration](#Config)
+
+#### Throws
+
+- MS-AICHAIN:AI_SERVICES_FAILURE
+- MS-AICHAIN:EMBEDDING_OPERATIONS_FAILURE
+- MS-AICHAIN:FILE_HANDLING_FAILURE
+- MS-AICHAIN:RAG_FAILURE
+- MS-AICHAIN:TOOLS_OPERATION_FAILURE
+
+### EMBEDDING Get Info From Store
+
+`<ms-aichain:embedding-get-info-from-store>`
+
+Reads information via prompt from embedding store (in-Memory), which is imported from the storeName
+(full path)
+
+#### Parameters
+
+<table><colgroup><col> <col> <col> <col> <col></colgroup><thead><tr><th>Name</th><th>Type</th><th>Description</th><th>Default Value</th><th>Required</th></tr></thead><tbody><tr><td><p><strong>Configuration</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>Name of the configuration to use.</p></div></div></td><td><div></div></td><td><div><div><p>x</p></div></div></td></tr><tr><td><p><strong>Data</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>The user prompt or query.</p></div></div></td><td><div><div><p>#[payload]</p></div></div></td><td><div></div></td></tr><tr><td><p><strong>Store Name</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>Name of the store to query.</p></div></div></td><td><div></div></td><td><div><div><p>x</p></div></div></td></tr><tr><td><p><strong>Get Latest</strong></p></td><td><div><div><p>Boolean</p></div></div></td><td><div><div><p>Determines whether to freshly fetch the store from the location.</p></div></div></td><td><div><div><p>false</p></div></div></td><td><div></div></td></tr><tr><td><p><strong>Output Mime Type</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>The MIME type of the payload that this operation outputs.</p></div></div></td><td><div></div></td><td><div></div></td></tr><tr><td><p><strong>Output Encoding</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>The encoding of the payload that this operation outputs.</p></div></div></td><td><div></div></td><td><div></div></td></tr><tr><td><p><strong>Config Ref</strong></p></td><td><div><div><p>ConfigurationProvider</p></div></div></td><td><div><div><p>Name of the configuration to use to execute this component.</p></div></div></td><td><div></div></td><td><div><div><p>x</p></div></div></td></tr><tr><td><p><strong>Streaming Strategy</strong></p></td><td><div><div><ul><li><p><a href="#RepeatableInMemoryStream">Repeatable In-Memory Stream</a></p></li><li><p><a href="#RepeatableFileStoreStream">Repeatable File Store Stream</a></p></li><li><p>non-repeatable-stream</p></li></ul></div></div></td><td><div><div><p>Configures how Mule processes streams. Repeatable streams are the default behavior.</p></div></div></td><td><div></div></td><td><div></div></td></tr><tr><td><p><strong>Target Variable</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>Name of the variable that stores the operation’s output.</p></div></div></td><td><div></div></td><td><div></div></td></tr><tr><td><p><strong>Target Value</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>Expression that evaluates the operation’s output. The expression outcome is stored in the target variable.</p></div></div></td><td><div><div><p>#[payload]</p></div></div></td><td><div></div></td></tr></tbody></table>
+
+#### Output
+
+<table><colgroup><col> <col></colgroup><tbody><tr><td><p>Type</p></td><td><p>Any</p></td></tr><tr><td><p>Attributes Type</p></td><td><div><div><p><a href="#LlmResponseAttributes">LLM Response Attributes</a></p></div></div></td></tr></tbody></table>
+
+#### For Configurations
+
+- [Configuration](#Config)
+
+#### Throws
+
+- MS-AICHAIN:AI_SERVICES_FAILURE
+- MS-AICHAIN:EMBEDDING_OPERATIONS_FAILURE
+- MS-AICHAIN:FILE_HANDLING_FAILURE
+- MS-AICHAIN:RAG_FAILURE
+- MS-AICHAIN:TOOLS_OPERATION_FAILURE
+
+### EMBEDDING Get Info From Store Legacy
+
+`<ms-aichain:embedding-get-info-from-store-legacy>`
+
+Reads information via a prompt from the embedding store (in-Memory), which is imported from the
+storeName (full path).
+
+#### Parameters
+
+<table><colgroup><col> <col> <col> <col> <col></colgroup><thead><tr><th>Name</th><th>Type</th><th>Description</th><th>Default Value</th><th>Required</th></tr></thead><tbody><tr><td><p><strong>Configuration</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>Name of the configuration to use.</p></div></div></td><td><div></div></td><td><div><div><p>x</p></div></div></td></tr><tr><td><p><strong>Data</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>The user prompt or query.</p></div></div></td><td><div><div><p>#[payload]</p></div></div></td><td><div></div></td></tr><tr><td><p><strong>Store Name</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>Name of the store to query.</p></div></div></td><td><div></div></td><td><div><div><p>x</p></div></div></td></tr><tr><td><p><strong>Get Latest</strong></p></td><td><div><div><p>Boolean</p></div></div></td><td><div><div><p>Determines whether to freshly fetch the store from the location.</p></div></div></td><td><div><div><p>false</p></div></div></td><td><div></div></td></tr><tr><td><p><strong>Output Mime Type</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>The MIME type of the payload that this operation outputs.</p></div></div></td><td><div></div></td><td><div></div></td></tr><tr><td><p><strong>Output Encoding</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>The encoding of the payload that this operation outputs.</p></div></div></td><td><div></div></td><td><div></div></td></tr><tr><td><p><strong>Config Ref</strong></p></td><td><div><div><p>ConfigurationProvider</p></div></div></td><td><div><div><p>Name of the configuration to use to execute this component.</p></div></div></td><td><div></div></td><td><div><div><p>x</p></div></div></td></tr><tr><td><p><strong>Streaming Strategy</strong></p></td><td><div><div><ul><li><p><a href="#RepeatableInMemoryStream">Repeatable In-Memory Stream</a></p></li><li><p><a href="#RepeatableFileStoreStream">Repeatable File Store Stream</a></p></li><li><p>non-repeatable-stream</p></li></ul></div></div></td><td><div><div><p>Configures how Mule processes streams. Repeatable streams are the default behavior.</p></div></div></td><td><div></div></td><td><div></div></td></tr><tr><td><p><strong>Target Variable</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>Name of the variable that stores the operation’s output.</p></div></div></td><td><div></div></td><td><div></div></td></tr><tr><td><p><strong>Target Value</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>Expression that evaluates the operation’s output. The expression outcome is stored in the target variable.</p></div></div></td><td><div><div><p>#[payload]</p></div></div></td><td><div></div></td></tr></tbody></table>
+
+#### Output
+
+<table><colgroup><col> <col></colgroup><tbody><tr><td><p>Type</p></td><td><p>Any</p></td></tr><tr><td><p>Attributes Type</p></td><td><div><div><p>Object</p></div></div></td></tr></tbody></table>
+
+#### For Configurations
+
+- [Configuration](#Config)
+
+#### Throws
+
+- MS-AICHAIN:AI_SERVICES_FAILURE
+- MS-AICHAIN:EMBEDDING_OPERATIONS_FAILURE
+- MS-AICHAIN:FILE_HANDLING_FAILURE
+- MS-AICHAIN:RAG_FAILURE
+- MS-AICHAIN:TOOLS_OPERATION_FAILURE
+
+### IMAGE Generate
+
+`<ms-aichain:image-generate>`
+
+Generates an image based on the prompt in data.
+
+#### Parameters
+
+<table><colgroup><col> <col> <col> <col> <col></colgroup><thead><tr><th>Name</th><th>Type</th><th>Description</th><th>Default Value</th><th>Required</th></tr></thead><tbody><tr><td><p><strong>Configuration</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>Name of the configuration to use.</p></div></div></td><td><div></div></td><td><div><div><p>x</p></div></div></td></tr><tr><td><p><strong>Data</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>The user prompt.</p></div></div></td><td><div><div><p>#[payload]</p></div></div></td><td><div></div></td></tr><tr><td><p><strong>Output Mime Type</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>The MIME type of the payload that this operation outputs.</p></div></div></td><td><div></div></td><td><div></div></td></tr><tr><td><p><strong>Output Encoding</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>The encoding of the payload that this operation outputs.</p></div></div></td><td><div></div></td><td><div></div></td></tr><tr><td><p><strong>Config Ref</strong></p></td><td><div><div><p>ConfigurationProvider</p></div></div></td><td><div><div><p>Name of the configuration to use to execute this component.</p></div></div></td><td><div></div></td><td><div><div><p>x</p></div></div></td></tr><tr><td><p><strong>Streaming Strategy</strong></p></td><td><div><div><ul><li><p><a href="#RepeatableInMemoryStream">Repeatable In-Memory Stream</a></p></li><li><p><a href="#RepeatableFileStoreStream">Repeatable File Store Stream</a></p></li><li><p>non-repeatable-stream</p></li></ul></div></div></td><td><div><div><p>Configures how Mule processes streams. Repeatable streams are the default behavior.</p></div></div></td><td><div></div></td><td><div></div></td></tr><tr><td><p><strong>Target Variable</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>Name of the variable that stores the operation’s output.</p></div></div></td><td><div></div></td><td><div></div></td></tr><tr><td><p><strong>Target Value</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>Expression that evaluates the operation’s output. The expression outcome is stored in the target variable.</p></div></div></td><td><div><div><p>#[payload]</p></div></div></td><td><div></div></td></tr></tbody></table>
+
+#### Output
+
+<table><colgroup><col> <col></colgroup><tbody><tr><td><p>Type</p></td><td><p>Any</p></td></tr></tbody></table>
+
+#### For Configurations
+
+- [Configuration](#Config)
+
+#### Throws
+
+- MS-AICHAIN:FILE_HANDLING_FAILURE
+- MS-AICHAIN:IMAGE_ANALYSIS_FAILURE
+- MS-AICHAIN:IMAGE_GENERATION_FAILURE
+- MS-AICHAIN:IMAGE_PROCESSING_FAILURE
+
+### IMAGE Read
+
+`<ms-aichain:image-read>`
+
+Reads an image from a URL and provides the responses for the user prompts.
+
+#### Parameters
+
+<table><colgroup><col> <col> <col> <col> <col></colgroup><thead><tr><th>Name</th><th>Type</th><th>Description</th><th>Default Value</th><th>Required</th></tr></thead><tbody><tr><td><p><strong>Configuration</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>Name of the configuration to use.</p></div></div></td><td><div></div></td><td><div><div><p>x</p></div></div></td></tr><tr><td><p><strong>Data</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>The user prompt.</p></div></div></td><td><div><div><p>#[payload]</p></div></div></td><td><div></div></td></tr><tr><td><p><strong>Context URL</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>Image URL to analyze.</p></div></div></td><td><div></div></td><td><div><div><p>x</p></div></div></td></tr><tr><td><p><strong>Output Mime Type</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>The MIME type of the payload that this operation outputs.</p></div></div></td><td><div></div></td><td><div></div></td></tr><tr><td><p><strong>Output Encoding</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>The encoding of the payload that this operation outputs.</p></div></div></td><td><div></div></td><td><div></div></td></tr><tr><td><p><strong>Config Ref</strong></p></td><td><div><div><p>ConfigurationProvider</p></div></div></td><td><div><div><p>Name of the configuration to use to execute this component.</p></div></div></td><td><div></div></td><td><div><div><p>x</p></div></div></td></tr><tr><td><p><strong>Streaming Strategy</strong></p></td><td><div><div><ul><li><p><a href="#RepeatableInMemoryStream">Repeatable In-Memory Stream</a></p></li><li><p><a href="#RepeatableFileStoreStream">Repeatable File Store Stream</a></p></li><li><p>non-repeatable-stream</p></li></ul></div></div></td><td><div><div><p>Configures how Mule processes streams. Repeatable streams are the default behavior.</p></div></div></td><td><div></div></td><td><div></div></td></tr><tr><td><p><strong>Target Variable</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>Name of the variable that stores the operation’s output.</p></div></div></td><td><div></div></td><td><div></div></td></tr><tr><td><p><strong>Target Value</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>Expression that evaluates the operation’s output. The expression outcome is stored in the target variable.</p></div></div></td><td><div><div><p>#[payload]</p></div></div></td><td><div></div></td></tr></tbody></table>
+
+#### Output
+
+<table><colgroup><col> <col></colgroup><tbody><tr><td><p>Type</p></td><td><p>Any</p></td></tr><tr><td><p>Attributes Type</p></td><td><div><div><p><a href="#LlmResponseAttributes">LLM Response Attributes</a></p></div></div></td></tr></tbody></table>
+
+#### For Configurations
+
+- [Configuration](#Config)
+
+#### Throws
+
+- MS-AICHAIN:FILE_HANDLING_FAILURE
+- MS-AICHAIN:IMAGE_ANALYSIS_FAILURE
+- MS-AICHAIN:IMAGE_GENERATION_FAILURE
+- MS-AICHAIN:IMAGE_PROCESSING_FAILURE
+
+### IMAGE Read Scanned Documents
+
+`<ms-aichain:image-read-scanned-documents>`
+
+Reads scanned documents and converts to response as prompted by the user.
+
+#### Parameters
+
+<table><colgroup><col> <col> <col> <col> <col></colgroup><thead><tr><th>Name</th><th>Type</th><th>Description</th><th>Default Value</th><th>Required</th></tr></thead><tbody><tr><td><p><strong>Configuration</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>Name of the configuration to use.</p></div></div></td><td><div></div></td><td><div><div><p>x</p></div></div></td></tr><tr><td><p><strong>Data</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>The user prompt.</p></div></div></td><td><div><div><p>#[payload]</p></div></div></td><td><div></div></td></tr><tr><td><p><strong>File Path</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>Path to the file to analyze.</p></div></div></td><td><div></div></td><td><div><div><p>x</p></div></div></td></tr><tr><td><p><strong>Output Mime Type</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>MIME type of the payload that this operation outputs.</p></div></div></td><td><div></div></td><td><div></div></td></tr><tr><td><p><strong>Output Encoding</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>Encoding of the payload that this operation outputs.</p></div></div></td><td><div></div></td><td><div></div></td></tr><tr><td><p><strong>Config Ref</strong></p></td><td><div><div><p>ConfigurationProvider</p></div></div></td><td><div><div><p>Name of the configuration to use to execute this component.</p></div></div></td><td><div></div></td><td><div><div><p>x</p></div></div></td></tr><tr><td><p><strong>Streaming Strategy</strong></p></td><td><div><div><ul><li><p><a href="#RepeatableInMemoryStream">Repeatable In-Memory Stream</a></p></li><li><p><a href="#RepeatableFileStoreStream">Repeatable File Store Stream</a></p></li><li><p>non-repeatable-stream</p></li></ul></div></div></td><td><div><div><p>Configures how Mule processes streams. Repeatable streams are the default behavior.</p></div></div></td><td><div></div></td><td><div></div></td></tr><tr><td><p><strong>Target Variable</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>Name of the variable that stores the operation’s output.</p></div></div></td><td><div></div></td><td><div></div></td></tr><tr><td><p><strong>Target Value</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>Expression that evaluates the operation’s output. The expression outcome is stored in the target variable.</p></div></div></td><td><div><div><p>#[payload]</p></div></div></td><td><div></div></td></tr></tbody></table>
+
+#### Output
+
+<table><colgroup><col> <col></colgroup><tbody><tr><td><p>Type</p></td><td><p>Any</p></td></tr><tr><td><p>Attributes Type</p></td><td><div><div><p><a href="#ScannedDocResponseAttributes">Scanned Doc Response Attributes</a></p></div></div></td></tr></tbody></table>
+
+#### For Configurations
+
+- [Configuration](#Config)
+
+#### Throws
+
+- MS-AICHAIN:FILE_HANDLING_FAILURE
+- MS-AICHAIN:IMAGE_ANALYSIS_FAILURE
+- MS-AICHAIN:IMAGE_GENERATION_FAILURE
+- MS-AICHAIN:IMAGE_PROCESSING_FAILURE
+
+### RAG Load Document
+
+`<ms-aichain:rag-load-document>`
+
+Enables the user to query the doc provided in natural language. The doc is embedded into an
+in-memory vector store.
+
+#### Parameters
+
+<table><colgroup><col> <col> <col> <col> <col></colgroup><thead><tr><th>Name</th><th>Type</th><th>Description</th><th>Default Value</th><th>Required</th></tr></thead><tbody><tr><td><p><strong>Configuration</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>Name of the configuration to use.</p></div></div></td><td><div></div></td><td><div><div><p>x</p></div></div></td></tr><tr><td><p><strong>Data</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>Defines the query input provided by the user.</p></div></div></td><td><div><div><p>#[payload]</p></div></div></td><td><div></div></td></tr><tr><td><p><strong>Context Path</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>Defines the file path that is embedded.</p></div></div></td><td><div></div></td><td><div><div><p>x</p></div></div></td></tr><tr><td><p><strong>Output Mime Type</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>The MIME type of the payload that this operation outputs.</p></div></div></td><td><div></div></td><td><div></div></td></tr><tr><td><p><strong>Output Encoding</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>The encoding of the payload that this operation outputs.</p></div></div></td><td><div></div></td><td><div></div></td></tr><tr><td><p><strong>Config Ref</strong></p></td><td><div><div><p>ConfigurationProvider</p></div></div></td><td><div><div><p>Name of the configuration to use to execute this component.</p></div></div></td><td><div></div></td><td><div><div><p>x</p></div></div></td></tr><tr><td><p><strong>Streaming Strategy</strong></p></td><td><div><div><ul><li><p><a href="#RepeatableInMemoryStream">Repeatable In-Memory Stream</a></p></li><li><p><a href="#RepeatableFileStoreStream">Repeatable File Store Stream</a></p></li><li><p>non-repeatable-stream</p></li></ul></div></div></td><td><div><div><p>Configures how Mule processes streams. Repeatable streams are the default behavior.</p></div></div></td><td><div></div></td><td><div></div></td></tr><tr><td><p><strong>File Type</strong></p></td><td><div><div><p>String</p></div></div></td><td><div></div></td><td><div><div><p>text</p></div></div></td><td><div></div></td></tr><tr><td><p><strong>Target Variable</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>Name of the variable that stores the operation’s output.</p></div></div></td><td><div></div></td><td><div></div></td></tr><tr><td><p><strong>Target Value</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>Expression that evaluates the operation’s output. The expression outcome is stored in the target variable.</p></div></div></td><td><div><div><p>#[payload]</p></div></div></td><td><div></div></td></tr></tbody></table>
+
+#### Output
+
+<table><colgroup><col> <col></colgroup><tbody><tr><td><p>Type</p></td><td><p>Any</p></td></tr><tr><td><p>Attributes Type</p></td><td><div><div><p><a href="#LlmResponseAttributes">LLM Response Attributes</a></p></div></div></td></tr></tbody></table>
+
+#### For Configurations
+
+- [Configuration](#Config)
+
+#### Throws
+
+- MS-AICHAIN:AI_SERVICES_FAILURE
+- MS-AICHAIN:EMBEDDING_OPERATIONS_FAILURE
+- MS-AICHAIN:FILE_HANDLING_FAILURE
+- MS-AICHAIN:RAG_FAILURE
+- MS-AICHAIN:TOOLS_OPERATION_FAILURE
+
+### SENTIMENT Analyze
+
+`<ms-aichain:sentiment-analyze>`
+
+Analyzes the sentiment of the user data.
+
+#### Parameters
+
+<table><colgroup><col> <col> <col> <col> <col></colgroup><thead><tr><th>Name</th><th>Type</th><th>Description</th><th>Default Value</th><th>Required</th></tr></thead><tbody><tr><td><p><strong>Configuration</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>Name of the configuration to use.</p></div></div></td><td><div></div></td><td><div><div><p>x</p></div></div></td></tr><tr><td><p><strong>Data</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>Refers to the user input to analyze.</p></div></div></td><td><div><div><p>#[payload]</p></div></div></td><td><div></div></td></tr><tr><td><p><strong>Output Mime Type</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>The MIME type of the payload that this operation outputs.</p></div></div></td><td><div></div></td><td><div></div></td></tr><tr><td><p><strong>Output Encoding</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>The encoding of the payload that this operation outputs.</p></div></div></td><td><div></div></td><td><div></div></td></tr><tr><td><p><strong>Config Ref</strong></p></td><td><div><div><p>ConfigurationProvider</p></div></div></td><td><div><div><p>Name of the configuration to use to execute this component.</p></div></div></td><td><div></div></td><td><div><div><p>x</p></div></div></td></tr><tr><td><p><strong>Streaming Strategy</strong></p></td><td><div><div><ul><li><p><a href="#RepeatableInMemoryStream">Repeatable In-Memory Stream</a></p></li><li><p><a href="#RepeatableFileStoreStream">Repeatable File Store Stream</a></p></li><li><p>non-repeatable-stream</p></li></ul></div></div></td><td><div><div><p>Configures how Mule processes streams. Repeatable streams are the default behavior.</p></div></div></td><td><div></div></td><td><div></div></td></tr><tr><td><p><strong>Target Variable</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>Name of the variable that stores the operation’s output.</p></div></div></td><td><div></div></td><td><div></div></td></tr><tr><td><p><strong>Target Value</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>Expression that evaluates the operation’s output. The expression outcome is stored in the target variable.</p></div></div></td><td><div><div><p>#[payload]</p></div></div></td><td><div></div></td></tr></tbody></table>
+
+#### Output
+
+<table><colgroup><col> <col></colgroup><tbody><tr><td><p>Type</p></td><td><p>Any</p></td></tr><tr><td><p>Attributes Type</p></td><td><div><div><p><a href="#LlmResponseAttributes">LLM Response Attributes</a></p></div></div></td></tr></tbody></table>
+
+#### For Configurations
+
+- [Configuration](#Config)
+
+#### Throws
+
+- MS-AICHAIN:AI_SERVICES_FAILURE
+
+### TOOLS Use Ai Service
+
+`<ms-aichain:tools-use-ai-service>`
+
+(AI Services) Usage of tools by a defined AI Agent. Provides a list of tools (APIs) with all the
+required information (endpoint, headers, body, method, and so on) to the AI Agent to use.
+
+#### Parameters
+
+<table><colgroup><col> <col> <col> <col> <col></colgroup><thead><tr><th>Name</th><th>Type</th><th>Description</th><th>Default Value</th><th>Required</th></tr></thead><tbody><tr><td><p><strong>Configuration</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>Name of the configuration to use.</p></div></div></td><td><div></div></td><td><div><div><p>x</p></div></div></td></tr><tr><td><p><strong>Data</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>The user prompt or query.</p></div></div></td><td><div><div><p>#[payload]</p></div></div></td><td><div></div></td></tr><tr><td><p><strong>Tool Config</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>Contains the configuration required by the LLM to enable calling tools.</p></div></div></td><td><div></div></td><td><div><div><p>x</p></div></div></td></tr><tr><td><p><strong>Output Mime Type</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>The MIME type of the payload that this operation outputs.</p></div></div></td><td><div></div></td><td><div></div></td></tr><tr><td><p><strong>Output Encoding</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>The encoding of the payload that this operation outputs.</p></div></div></td><td><div></div></td><td><div></div></td></tr><tr><td><p><strong>Config Ref</strong></p></td><td><div><div><p>ConfigurationProvider</p></div></div></td><td><div><div><p>Name of the configuration to use to execute this component.</p></div></div></td><td><div></div></td><td><div><div><p>x</p></div></div></td></tr><tr><td><p><strong>Streaming Strategy</strong></p></td><td><div><div><ul><li><p><a href="#RepeatableInMemoryStream">Repeatable In-Memory Stream</a></p></li><li><p><a href="#RepeatableFileStoreStream">Repeatable File Store Stream</a></p></li><li><p>non-repeatable-stream</p></li></ul></div></div></td><td><div><div><p>Configures how Mule processes streams. Repeatable streams are the default behavior.</p></div></div></td><td><div></div></td><td><div></div></td></tr><tr><td><p><strong>Target Variable</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>Name of the variable that stores the operation’s output.</p></div></div></td><td><div></div></td><td><div></div></td></tr><tr><td><p><strong>Target Value</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>Expression that evaluates the operation’s output. The expression outcome is stored in the target variable.</p></div></div></td><td><div><div><p>#[payload]</p></div></div></td><td><div></div></td></tr></tbody></table>
+
+#### Output
+
+<table><colgroup><col> <col></colgroup><tbody><tr><td><p>Type</p></td><td><p>Any</p></td></tr><tr><td><p>Attributes Type</p></td><td><div><div><p><a href="#LlmResponseAttributes">LLM Response Attributes</a></p></div></div></td></tr></tbody></table>
+
+#### For Configurations
+
+- [Configuration](#Config)
+
+#### Throws
+
+- MS-AICHAIN:AI_SERVICES_FAILURE
+- MS-AICHAIN:EMBEDDING_OPERATIONS_FAILURE
+- MS-AICHAIN:FILE_HANDLING_FAILURE
+- MS-AICHAIN:RAG_FAILURE
+- MS-AICHAIN:TOOLS_OPERATION_FAILURE
+
+### TOOLS Use Ai Service Legacy
+
+`<ms-aichain:tools-use-ai-service-legacy>`
+
+(Legacy) Usage of tools by a defined AI Agent. Provide a list of tools (APIs) with all the required
+information (endpoint, headers, body, method, and so on) to the AI Agent to use.
+
+#### Parameters
+
+<table><colgroup><col> <col> <col> <col> <col></colgroup><thead><tr><th>Name</th><th>Type</th><th>Description</th><th>Default Value</th><th>Required</th></tr></thead><tbody><tr><td><p><strong>Configuration</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>Name of the configuration to use.</p></div></div></td><td><div></div></td><td><div><div><p>x</p></div></div></td></tr><tr><td><p><strong>Data</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>The user prompt or query.</p></div></div></td><td><div><div><p>#[payload]</p></div></div></td><td><div></div></td></tr><tr><td><p><strong>Tool Config</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>Contains the configuration required by the LLM to enable calling tools.</p></div></div></td><td><div></div></td><td><div><div><p>x</p></div></div></td></tr><tr><td><p><strong>Output Mime Type</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>The MIME type of the payload that this operation outputs.</p></div></div></td><td><div></div></td><td><div></div></td></tr><tr><td><p><strong>Output Encoding</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>The encoding of the payload that this operation outputs.</p></div></div></td><td><div></div></td><td><div></div></td></tr><tr><td><p><strong>Config Ref</strong></p></td><td><div><div><p>ConfigurationProvider</p></div></div></td><td><div><div><p>Name of the configuration to use to execute this component.</p></div></div></td><td><div></div></td><td><div><div><p>x</p></div></div></td></tr><tr><td><p><strong>Streaming Strategy</strong></p></td><td><div><div><ul><li><p><a href="#RepeatableInMemoryStream">Repeatable In-Memory Stream</a></p></li><li><p><a href="#RepeatableFileStoreStream">Repeatable File Store Stream</a></p></li><li><p>non-repeatable-stream</p></li></ul></div></div></td><td><div><div><p>Configures how Mule processes streams. Repeatable streams are the default behavior.</p></div></div></td><td><div></div></td><td><div></div></td></tr><tr><td><p><strong>Target Variable</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>Name of the variable that stores the operation’s output.</p></div></div></td><td><div></div></td><td><div></div></td></tr><tr><td><p><strong>Target Value</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>Expression that evaluates the operation’s output. The expression outcome is stored in the target variable.</p></div></div></td><td><div><div><p>#[payload]</p></div></div></td><td><div></div></td></tr></tbody></table>
+
+#### Output
+
+<table><colgroup><col> <col></colgroup><tbody><tr><td><p>Type</p></td><td><p>Any</p></td></tr><tr><td><p>Attributes Type</p></td><td><div><div><p>Object</p></div></div></td></tr></tbody></table>
+
+#### For Configurations
+
+- [Configuration](#Config)
+
+#### Throws
+
+- MS-AICHAIN:AI_SERVICES_FAILURE
+- MS-AICHAIN:EMBEDDING_OPERATIONS_FAILURE
+- MS-AICHAIN:FILE_HANDLING_FAILURE
+- MS-AICHAIN:RAG_FAILURE
+- MS-AICHAIN:TOOLS_OPERATION_FAILURE
+
+### EMBEDDING Add Document To Store
+
+`<ms-aichain:embedding-add-document-to-store>`
+
+Add document of type text, any and URL to the embedding store (in-memory), which is exported to the
+defined storeName (full path).
+
+#### Parameters
+
+<table><colgroup><col> <col> <col> <col> <col></colgroup><thead><tr><th>Name</th><th>Type</th><th>Description</th><th>Default Value</th><th>Required</th></tr></thead><tbody><tr><td><p><strong>Store Name</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>Name of the embedding store.</p></div></div></td><td><div></div></td><td><div><div><p>x</p></div></div></td></tr><tr><td><p><strong>Context Path</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>Refers to the location of the file to process.</p></div></div></td><td><div></div></td><td><div><div><p>x</p></div></div></td></tr><tr><td><p><strong>Max Segment Size In Chars</strong></p></td><td><div><div><p>Number</p></div></div></td><td><div><div><p>Max allowed size of continuous sequence of characters while embedding.</p></div></div></td><td><div></div></td><td><div><div><p>x</p></div></div></td></tr><tr><td><p><strong>Max Overlap Size In Chars</strong></p></td><td><div><div><p>Number</p></div></div></td><td><div><div><p>Max size of overlapping characters allowed while embedding.</p></div></div></td><td><div></div></td><td><div><div><p>x</p></div></div></td></tr><tr><td><p><strong>Output Mime Type</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>The MIME type of the payload that this operation outputs.</p></div></div></td><td><div></div></td><td><div></div></td></tr><tr><td><p><strong>Output Encoding</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>The encoding of the payload that this operation outputs.</p></div></div></td><td><div></div></td><td><div></div></td></tr><tr><td><p><strong>Streaming Strategy</strong></p></td><td><div><div><ul><li><p><a href="#RepeatableInMemoryStream">Repeatable In-Memory Stream</a></p></li><li><p><a href="#RepeatableFileStoreStream">Repeatable File Store Stream</a></p></li><li><p>non-repeatable-stream</p></li></ul></div></div></td><td><div><div><p>Configures how Mule processes streams. Repeatable streams are the default behavior.</p></div></div></td><td><div></div></td><td><div></div></td></tr><tr><td><p><strong>File Type</strong></p></td><td><div><div><p>String</p></div></div></td><td><div></div></td><td><div><div><p>text</p></div></div></td><td><div></div></td></tr><tr><td><p><strong>Target Variable</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>Name of the variable that stores the operation’s output.</p></div></div></td><td><div></div></td><td><div></div></td></tr><tr><td><p><strong>Target Value</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>Expression that evaluates the operation’s output. The expression outcome is stored in the target variable.</p></div></div></td><td><div><div><p>#[payload]</p></div></div></td><td><div></div></td></tr></tbody></table>
+
+#### Output
+
+<table><colgroup><col> <col></colgroup><tbody><tr><td><p>Type</p></td><td><p>Any</p></td></tr><tr><td><p>Attributes Type</p></td><td><div><div><p>Object</p></div></div></td></tr></tbody></table>
+
+#### Throws
+
+- MS-AICHAIN:AI_SERVICES_FAILURE
+- MS-AICHAIN:EMBEDDING_OPERATIONS_FAILURE
+- MS-AICHAIN:FILE_HANDLING_FAILURE
+- MS-AICHAIN:RAG_FAILURE
+- MS-AICHAIN:TOOLS_OPERATION_FAILURE
+
+### EMBEDDING Add Folder To Store
+
+`<ms-aichain:embedding-add-folder-to-store>`
+
+Add document of type text, any and URL to the embedding store (in-memory), which is exported to the
+defined storeName (full path).
+
+#### Parameters
+
+<table><colgroup><col> <col> <col> <col> <col></colgroup><thead><tr><th>Name</th><th>Type</th><th>Description</th><th>Default Value</th><th>Required</th></tr></thead><tbody><tr><td><p><strong>Store Name</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>Name of the embedding store.</p></div></div></td><td><div></div></td><td><div><div><p>x</p></div></div></td></tr><tr><td><p><strong>Context Path</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>Refers to the location of the folder to process.</p></div></div></td><td><div></div></td><td><div><div><p>x</p></div></div></td></tr><tr><td><p><strong>Max Segment Size In Chars</strong></p></td><td><div><div><p>Number</p></div></div></td><td><div><div><p>Max allowed size of continuous sequence of characters while embedding.</p></div></div></td><td><div></div></td><td><div><div><p>x</p></div></div></td></tr><tr><td><p><strong>Max Overlap Size In Chars</strong></p></td><td><div><div><p>Number</p></div></div></td><td><div><div><p>Max size of overlapping characters allowed while embedding.</p></div></div></td><td><div></div></td><td><div><div><p>x</p></div></div></td></tr><tr><td><p><strong>Output Mime Type</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>The MIME type of the payload that this operation outputs.</p></div></div></td><td><div></div></td><td><div></div></td></tr><tr><td><p><strong>Output Encoding</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>The encoding of the payload that this operation outputs.</p></div></div></td><td><div></div></td><td><div></div></td></tr><tr><td><p><strong>Streaming Strategy</strong></p></td><td><div><div><ul><li><p><a href="#RepeatableInMemoryStream">Repeatable In-Memory Stream</a></p></li><li><p><a href="#RepeatableFileStoreStream">Repeatable File Store Stream</a></p></li><li><p>non-repeatable-stream</p></li></ul></div></div></td><td><div><div><p>Configures how Mule processes streams. Repeatable streams are the default behavior.</p></div></div></td><td><div></div></td><td><div></div></td></tr><tr><td><p><strong>File Type</strong></p></td><td><div><div><p>String</p></div></div></td><td><div></div></td><td><div><div><p>text</p></div></div></td><td><div></div></td></tr><tr><td><p><strong>Target Variable</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>Name of the variable that stores the operation’s output.</p></div></div></td><td><div></div></td><td><div></div></td></tr><tr><td><p><strong>Target Value</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>Expression that evaluates the operation’s output. The expression outcome is stored in the target variable.</p></div></div></td><td><div><div><p>#[payload]</p></div></div></td><td><div></div></td></tr></tbody></table>
+
+#### Output
+
+<table><colgroup><col> <col></colgroup><tbody><tr><td><p>Type</p></td><td><p>Any</p></td></tr><tr><td><p>Attributes Type</p></td><td><div><div><p>Object</p></div></div></td></tr></tbody></table>
+
+#### Throws
+
+- MS-AICHAIN:AI_SERVICES_FAILURE
+- MS-AICHAIN:EMBEDDING_OPERATIONS_FAILURE
+- MS-AICHAIN:FILE_HANDLING_FAILURE
+- MS-AICHAIN:RAG_FAILURE
+- MS-AICHAIN:TOOLS_OPERATION_FAILURE
+
+### EMBEDDING New Store
+
+`<ms-aichain:embedding-new-store>`
+
+Create a new embedding store (in-memory), which is exported to the defined storeName (full path).
+
+#### Parameters
+
+<table><colgroup><col> <col> <col> <col> <col></colgroup><thead><tr><th>Name</th><th>Type</th><th>Description</th><th>Default Value</th><th>Required</th></tr></thead><tbody><tr><td><p><strong>Store Name</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>Name of the embedding store.</p></div></div></td><td><div></div></td><td><div><div><p>x</p></div></div></td></tr><tr><td><p><strong>Output Mime Type</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>The MIME type of the payload that this operation outputs.</p></div></div></td><td><div></div></td><td><div></div></td></tr><tr><td><p><strong>Output Encoding</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>The encoding of the payload that this operation outputs.</p></div></div></td><td><div></div></td><td><div></div></td></tr><tr><td><p><strong>Streaming Strategy</strong></p></td><td><div><div><ul><li><p><a href="#RepeatableInMemoryStream">Repeatable In-Memory Stream</a></p></li><li><p><a href="#RepeatableFileStoreStream">Repeatable File Store Stream</a></p></li><li><p>non-repeatable-stream</p></li></ul></div></div></td><td><div><div><p>Configures how Mule processes streams. Repeatable streams are the default behavior.</p></div></div></td><td><div></div></td><td><div></div></td></tr><tr><td><p><strong>Target Variable</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>Name of the variable that stores the operation’s output.</p></div></div></td><td><div></div></td><td><div></div></td></tr><tr><td><p><strong>Target Value</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>Expression that evaluates the operation’s output. The expression outcome is stored in the target variable.</p></div></div></td><td><div><div><p>#[payload]</p></div></div></td><td><div></div></td></tr></tbody></table>
+
+#### Output
+
+<table><colgroup><col> <col></colgroup><tbody><tr><td><p>Type</p></td><td><p>Any</p></td></tr><tr><td><p>Attributes Type</p></td><td><div><div><p>Object</p></div></div></td></tr></tbody></table>
+
+#### Throws
+
+- MS-AICHAIN:AI_SERVICES_FAILURE
+- MS-AICHAIN:EMBEDDING_OPERATIONS_FAILURE
+- MS-AICHAIN:FILE_HANDLING_FAILURE
+- MS-AICHAIN:RAG_FAILURE
+- MS-AICHAIN:TOOLS_OPERATION_FAILURE
+
+### EMBEDDING Query From Store
+
+`<ms-aichain:embedding-query-from-store>`
+
+Query information from the embedding store (in-Memory), which is imported from the storeName (full
+path)
+
+#### Parameters
+
+<table><colgroup><col> <col> <col> <col> <col></colgroup><thead><tr><th>Name</th><th>Type</th><th>Description</th><th>Default Value</th><th>Required</th></tr></thead><tbody><tr><td><p><strong>Store Name</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>Name of the embedding store.</p></div></div></td><td><div></div></td><td><div><div><p>x</p></div></div></td></tr><tr><td><p><strong>Question</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>The user prompt or query.</p></div></div></td><td><div><div><p>#[payload]</p></div></div></td><td><div></div></td></tr><tr><td><p><strong>Max Results</strong></p></td><td><div><div><p>Number</p></div></div></td><td><div><div><p>Max results to retrieve from the store.</p></div></div></td><td><div></div></td><td><div><div><p>x</p></div></div></td></tr><tr><td><p><strong>Min Score</strong></p></td><td><div><div><p>Number</p></div></div></td><td><div><div><p>Filters the response with this minScore.</p></div></div></td><td><div></div></td><td><div><div><p>x</p></div></div></td></tr><tr><td><p><strong>Get Latest</strong></p></td><td><div><div><p>Boolean</p></div></div></td><td><div><div><p>Determines whether to freshly fetch the store from the location.</p></div></div></td><td><div><div><p>false</p></div></div></td><td><div></div></td></tr><tr><td><p><strong>Output Mime Type</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>The MIME type of the payload that this operation outputs.</p></div></div></td><td><div></div></td><td><div></div></td></tr><tr><td><p><strong>Output Encoding</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>The encoding of the payload that this operation outputs.</p></div></div></td><td><div></div></td><td><div></div></td></tr><tr><td><p><strong>Streaming Strategy</strong></p></td><td><div><div><ul><li><p><a href="#RepeatableInMemoryStream">Repeatable In-Memory Stream</a></p></li><li><p><a href="#RepeatableFileStoreStream">Repeatable File Store Stream</a></p></li><li><p>non-repeatable-stream</p></li></ul></div></div></td><td><div><div><p>Configures how Mule processes streams. Repeatable streams are the default behavior.</p></div></div></td><td><div></div></td><td><div></div></td></tr><tr><td><p><strong>Target Variable</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>Name of the variable that stores the operation’s output.</p></div></div></td><td><div></div></td><td><div></div></td></tr><tr><td><p><strong>Target Value</strong></p></td><td><div><div><p>String</p></div></div></td><td><div><div><p>Expression that evaluates the operation’s output. The expression outcome is stored in the target variable.</p></div></div></td><td><div><div><p>#[payload]</p></div></div></td><td><div></div></td></tr></tbody></table>
+
+#### Output
+
+<table><colgroup><col> <col></colgroup><tbody><tr><td><p>Type</p></td><td><p>Any</p></td></tr><tr><td><p>Attributes Type</p></td><td><div><div><p>Object</p></div></div></td></tr></tbody></table>
+
+#### Throws
+
+- MS-AICHAIN:AI_SERVICES_FAILURE
+- MS-AICHAIN:EMBEDDING_OPERATIONS_FAILURE
+- MS-AICHAIN:FILE_HANDLING_FAILURE
+- MS-AICHAIN:RAG_FAILURE
+- MS-AICHAIN:TOOLS_OPERATION_FAILURE
+
+## Types
+
+### Expiration Policy
+
+Configures an expiration policy strategy.
+
+<table><colgroup><col> <col> <col> <col> <col></colgroup><thead><tr><th>Field</th><th>Type</th><th>Description</th><th>Default Value</th><th>Required</th></tr></thead><tbody><tr><td><p><strong>Max Idle Time</strong></p></td><td><div><div><p>Number</p></div></div></td><td><div><div><p>Configures the maximum amount of time that a dynamic configuration instance can remain idle before Mule considers it eligible for expiration.</p></div></div></td><td><div></div></td><td><div></div></td></tr><tr><td><p><strong>Time Unit</strong></p></td><td><div><div><p>Enumeration, one of:</p></div><div><ul><li><p>NANOSECONDS</p></li><li><p>MICROSECONDS</p></li><li><p>MILLISECONDS</p></li><li><p>SECONDS</p></li><li><p>MINUTES</p></li><li><p>HOURS</p></li><li><p>DAYS</p></li></ul></div></div></td><td><div><div><p>Time unit for the <strong>Max Idle Time</strong> field.</p></div></div></td><td><div></div></td><td><div></div></td></tr></tbody></table>
+
+### LLM Response Attributes
+
+<table><colgroup><col> <col> <col> <col> <col></colgroup><thead><tr><th>Field</th><th>Type</th><th>Description</th><th>Default Value</th><th>Required</th></tr></thead><tbody><tr><td><p><strong>Additional Attributes</strong></p></td><td><div><div><p>Object</p></div></div></td><td><div></div></td><td><div></div></td><td><div></div></td></tr><tr><td><p><strong>Token Usage</strong></p></td><td><div><div><p><a href="#token-usage">Token Usage</a></p></div></div></td><td><div></div></td><td><div></div></td><td><div></div></td></tr></tbody></table>
+
+### Token Usage
+
+Token usage metadata returned as attributes.
+
+<table><colgroup><col> <col> <col> <col> <col></colgroup><thead><tr><th>Field</th><th>Type</th><th>Description</th><th>Default Value</th><th>Required</th></tr></thead><tbody><tr><td><p><strong>Input Count</strong></p></td><td><div><div><p>Number</p></div></div></td><td><div><div><p>Number of tokens used to process the input.</p></div></div></td><td><div></div></td><td><div></div></td></tr><tr><td><p><strong>Output Count</strong></p></td><td><div><div><p>Number</p></div></div></td><td><div><div><p>Number of tokens used to generate the output.</p></div></div></td><td><div></div></td><td><div></div></td></tr><tr><td><p><strong>Total Count</strong></p></td><td><div><div><p>Number</p></div></div></td><td><div><div><p>Total number of tokens used for input and output.</p></div></div></td><td><div></div></td><td><div></div></td></tr></tbody></table>
+
+### Repeatable In-Memory Stream
+
+Configures the in-memory streaming strategy by which the request fails if the data exceeds the MAX
+buffer size. Always run performance tests to find the optimal buffer size for your specific use
+case.
+
+<table><colgroup><col> <col> <col> <col> <col></colgroup><thead><tr><th>Field</th><th>Type</th><th>Description</th><th>Default Value</th><th>Required</th></tr></thead><tbody><tr><td><p><strong>Initial Buffer Size</strong></p></td><td><div><div><p>Number</p></div></div></td><td><div><div><p>Initial amount of memory to allocate to the data stream. If the streamed data exceeds this value, the buffer expands by <strong>Buffer Size Increment</strong>, with an upper limit of <strong>Max Buffer Size</strong>.</p></div></div></td><td><div></div></td><td><div></div></td></tr><tr><td><p><strong>Buffer Size Increment</strong></p></td><td><div><div><p>Number</p></div></div></td><td><div><div><p>Amount by which the buffer size expands if it exceeds its initial size. Setting a value of <code>0</code> or lower specifies that the buffer can’t expand.</p></div></div></td><td><div></div></td><td><div></div></td></tr><tr><td><p><strong>Max Buffer Size</strong></p></td><td><div><div><p>Number</p></div></div></td><td><div><div><p>The maximum amount of memory to use. If more than that is used then a <code>STREAM_MAXIMUM_SIZE_EXCEEDED</code> error is raised. A value lower than or equal to zero means no limit.</p></div></div></td><td><div></div></td><td><div></div></td></tr><tr><td><p><strong>Buffer Unit</strong></p></td><td><div><div><p>Enumeration, one of:</p></div><div><ul><li><p>BYTE</p></li><li><p>KB</p></li><li><p>MB</p></li><li><p>GB</p></li></ul></div></div></td><td><div><div><p>Unit for the <strong>Initial Buffer Size</strong>, <strong>Buffer Size Increment</strong>, and <strong>Max Buffer Size</strong> fields.</p></div></div></td><td><div></div></td><td><div></div></td></tr></tbody></table>
+
+### Repeatable File Store Stream
+
+Configures the repeatable file-store streaming strategy by which Mule keeps a portion of the stream
+content in memory. If the stream content is larger than the configured buffer size, Mule backs up
+the buffer’s content to disk and then clears the memory.
+
+<table><colgroup><col> <col> <col> <col> <col></colgroup><thead><tr><th>Field</th><th>Type</th><th>Description</th><th>Default Value</th><th>Required</th></tr></thead><tbody><tr><td><p><strong>In Memory Size</strong></p></td><td><div><div><p>Number</p></div></div></td><td><div><div><p>Maximum amount of memory that the stream can use for data. If the amount of memory exceeds this value, Mule buffers the content to disk. To optimize performance:</p></div><div><ul><li><p>Configure a larger buffer size to avoid the number of times Mule needs to write the buffer on disk. This increases performance, but it also limits the number of concurrent requests your application can process, because it requires additional memory.</p></li><li><p>Configure a smaller buffer size to decrease memory load at the expense of response time.</p></li></ul></div></div></td><td><div></div></td><td><div></div></td></tr><tr><td><p><strong>Buffer Unit</strong></p></td><td><div><div><p>Enumeration, one of:</p></div><div><ul><li><p>BYTE</p></li><li><p>KB</p></li><li><p>MB</p></li><li><p>GB</p></li></ul></div></div></td><td><div><div><p>Unit for the <strong>In Memory Size</strong> field.</p></div></div></td><td><div></div></td><td><div></div></td></tr></tbody></table>
+
+### Scanned Doc Response Attributes
+
+<table><colgroup><col> <col> <col> <col> <col></colgroup><thead><tr><th>Field</th><th>Type</th><th>Description</th><th>Default Value</th><th>Required</th></tr></thead><tbody><tr><td><p><strong>Additional Attributes</strong></p></td><td><div><div><p>Object</p></div></div></td><td><div></div></td><td><div></div></td><td><div></div></td></tr><tr><td><p><strong>Scanned Doc Attributes</strong></p></td><td><div><div><p>Array of <a href="#DocResponseAttribute">Doc Response Attribute</a></p></div></div></td><td><div></div></td><td><div></div></td><td><div></div></td></tr></tbody></table>
+
+### Doc Response Attribute
+
+<table><colgroup><col> <col> <col> <col> <col></colgroup><thead><tr><th>Field</th><th>Type</th><th>Description</th><th>Default Value</th><th>Required</th></tr></thead><tbody><tr><td><p><strong>Page</strong></p></td><td><div><div><p>Number</p></div></div></td><td><div></div></td><td><div></div></td><td><div></div></td></tr><tr><td><p><strong>Token Usage</strong></p></td><td><div><div><p><a href="#token-usage">Token Usage</a></p></div></div></td><td><div></div></td><td><div></div></td><td><div></div></td></tr></tbody></table>
+
+## See Also
+
+- [Using Anypoint Code Builder to Configure a Connector](../../connectors/introduction/intro-config-use-acb)
+- [Using Studio to Configure a Connector](../../connectors/introduction/intro-config-use-studio)
+- [MuleSoft AI Chain Connector Overview](./)
+- [Salesforce Help](https://help.salesforce.com)
+
+---
+product: MuleSoft AI Chain Connector
+version: 1.0
+is-latest-version: true
+---
+
+# Using Anypoint Studio to Configure MuleSoft AI Chain Connector 1.0
+
+> For the full documentation index, see: https://docs.mulesoft.com/llms.txt
+
+Anypoint Studio (Studio) editors help you design and update your Mule applications, properties, and
+configuration files.
+
+To add and configure a connector in Studio:
+
+1.  [Create a Mule project](#create-mule-project).
+2.  [Add the connector to your Mule project](#add-connector-to-project).
+3.  [Configure a source for the connector’s flow](#configure-source).
+4.  [Add a connector operation to the flow](#add-connector-operation).
+5.  [Configure a global element for the connector](#configure-global-element).
+6.  [Configure the other connector fields](#configure-other-fields).
+
+When you run the connector, you can view the app log to check for problems in real time, as
+described in [View the App Log](#view-app-log).
+
+If you are new to configuring connectors in Studio, see
+[Using Anypoint Studio to Configure a Connector](../../connectors/introduction/intro-config-use-studio).
+If, after reading this topic, you need additional information about the connector fields, see the
+[MuleSoft AI Chain Connector Reference](mulesoft-ai-chain-connector-reference).
+
+## Create a Mule Project
+
+In Studio, create a new Mule project in which to add and configure Anypoint Connector for MuleSoft
+AI Chain (MuleSoft AI Chain Connector):
+
+1.  In Studio, select **File > New > Mule Project**.
+2.  Enter a name for your Mule project and click **Finish**.
+
+## Add the Connector to Your Mule Project
+
+Add MuleSoft AI Chain Connector to your Mule project to automatically populate the XML code with the
+connector’s namespace and schema location and add the required dependencies to the project’s
+`pom.xml` file:
+
+1.  In **Mule Palette**, click **(X) Search in Exchange**.
+2.  In **Add Dependencies to Project**, type `mulesoft ai chain` in the search field.
+3.  Click **MuleSoft AI Chain Connector** in **Available modules**.
+4.  Click **Add**.
+5.  Click **Finish**.
+
+Adding a connector to a Mule project in Studio does not make that connector available to other
+projects in your Studio workspace.
+
+## Configure a Source
+
+A source initiates a flow when a specified condition is met. You can configure one of these sources
+to use with MuleSoft Chain AI Connector:
+
+- **HTTP > Listener**
+
+  Initiates a flow each time it receives a request on the configured host and port
+
+- **Scheduler**
+
+  Initiates a flow when a time-based condition is met
+
+For example, to configure an **HTTP > Listener** source, follow these steps:
+
+1.  In **Mule Palette**, select **HTTP > Listener**.
+2.  Drag **Listener** to the Studio canvas.
+3.  On the **Listener** configuration screen, optionally change the value of the **Display Name**
+    field.
+4.  Specify a value for the **Path** field.
+5.  Click the plus sign (**+**) next to the **Connector configuration** field to configure a global
+    element that can be used by all instances of the **HTTP > Listener** source in the app.
+6.  On the **General** tab, specify the connection information for the connector.
+7.  On the **TLS** tab, optionally specify the TLS information for the connector.
+8.  On the **Advanced** tab, optionally specify reconnection information, including a reconnection
+    strategy.
+9.  Click **Test Connection** to confirm that Mule can connect with the specified server.
+10. Click **OK**.
+
+## Add a Connector Operation to the Flow
+
+When you add a connector operation to your flow, you are specifying an action for that connector to
+perform.
+
+To add an operation for MuleSoft AI Chain Connector, follow these steps:
+
+1.  In **Mule Palette**, select **MuleSoft AI Chain Connector** and then select the operation to
+    add.
+
+    ![Mule palette in Studio with MuleSoft AI Chain selected and all of the connector’s operations listed](_images/mulesoft-ai-chain-palette-operations.png)
+
+2.  Drag the operation onto the Studio canvas, next to the source.
+
+## Configure a Global Element for the Connector
+
+When you configure a connector, configure a global element that all instances of that connector in
+the app can use. Configuring a global element requires you to provide the authentication credentials
+that the connector requires to access the target system.
+
+You can reference a configuration file that contains ANT-style property placeholders (recommended),
+or you can enter your authorization credentials in the global configuration properties. For
+information about the benefits of using property placeholders and how to configure them, see
+[Anypoint Connector Configuration](../../connectors/introduction/intro-connector-configuration-overview).
+
+To configure the global element for MuleSoft AI Chain Connector, follow these steps:
+
+1.  Select the operation in the Studio canvas.
+2.  On the properties screen for the operation, click the Add (**+**) icon to access the global
+    element configuration fields.
+3.  In the **Global Elements Properties > General** tab, choose your preferred large language model
+    (LLM) type from **LLM**:
+    - Anthropic
+    - Azure OpenAI
+    - Groq AI
+    - Hugging Face
+    - Mistral AI
+    - Ollama
+    - OpenAI
+
+4.  From **Config type**, choose from these configuration types:
+    - **Environment Variables**
+
+      This configuration requires you to set the environment variables in the operating system where
+      Mule runtime is deployed. When you choose this option, enter a `-` in the **File path** field.
+
+      Based on the LLM type you chose, you must set different environment variables. These are the
+      supported environment variables based on the supported LLM types:
+      - Anthropic: `ANTHROPIC_API_KEY`
+      - Azure OpenAI: `AZURE_OPENAI_ENDPOINT- AZURE_OPENAI_KEY- AZURE_OPENAI_DEPLOYMENT_NAME`
+      - Groq AI: `GROQ_API_KEY`
+      - Hugging Face: `HUGGING_FACE_API_KEY`
+      - MistralAI: `MISTRAL_AI_API_KEY`
+      - OpenAI: `OPENAI_API_KEY`
+      - Ollama: `OLLAMA_BASE_URL`
+
+        ![Global Element Properties window with configuration fields filled out for the Environment Variables configuration type](_images/mulesoft-ai-chain-config-studio.png)
+
+    - **Configuration JSON**
+
+      This configuration requires you to provide a configuration JSON file with all the required LLM
+      properties.
+
+      This is an example of the configuration JSON file:
+
+      ```json
+      {
+        "OPENAI": {
+          "OPENAI_API_KEY": "YOUR_OPENAI_API_KEY"
+        },
+        "MISTRAL_AI": {
+          "MISTRAL_AI_API_KEY": "YOUR_MISTRAL_AI_API_KEY"
+        },
+        "OLLAMA": {
+          "OLLAMA_BASE_URL": "http://baseurl.ollama.com"
+        },
+        "GROQAI_OPENAI": {
+          "GROQ_API_KEY": "YOUR_GROQAI_APIKEY"
+        },
+        "HUGGING_FACE": {
+          "HUGGING_FACE_API_KEY": "YOUR_HUGGING_FACE_API_KEY"
+        },
+        "ANTHROPIC": {
+          "ANTHROPIC_API_KEY": "YOUR_ANTHROPIC_API_KEY"
+        },
+        "AZURE_OPENAI": {
+          "AZURE_OPENAI_KEY": "YOUR_AZURE_OPENAI_KEY",
+          "AZURE_OPENAI_ENDPOINT": "http://endpoint.azure.com",
+          "AZURE_OPENAI_DEPLOYMENT_NAME": "YOUR_DEPLOYMENT_NAME"
+        }
+      }
+      ```
+
+      Make sure you fill out the required properties for your LLM type. You can store the file
+      externally or add it directly in the Mule application under the `src/main/resource` folder by
+      using this DataWeave expression:
+
+      ```dataweave
+      mule.home ++ "/apps/" ++ app.name ++ "/envVars.json"
+      ```
+
+5.  In **File path**, enter `-` if you chose **Environment Variables** as the configuration type. If
+    you chose **Configuration JSON**, enter the path to the JSON file, or the DataWeave expression
+    if you are storing it in the Mule application under the `src/main/resource` folder.
+6.  In **Model name**, choose from the supported models for the LLM provider.
+7.  In **Temperature**, enter a number between `0` and `2`, or use the default value `0.7`.
+
+    The temperature is used to control the randomness of the output. When you set it higher, you’ll
+    get more random outputs. When you set it lower, towards `0`, the values are more deterministic.
+
+8.  In **LLM Timeout**, enter the number of seconds of when to time out the request. The default is
+    `60` seconds.
+9.  In **Max tokens**, enter the number of LLM tokens to use when generating a response.
+
+    This parameter helps control the usage and costs when engaging with LLMs.
+
+10. Click **OK**.
+
+## Configure Additional Connector Fields
+
+After you configure a global element for the connector, configure the other required fields. The
+required fields vary depending on which connector operation you use.
+
+## View the App Log
+
+To check for problems, you can view the app log as follows:
+
+- If you’re running the app from Anypoint Platform, the app log output is visible on the Anypoint
+  Studio console window.
+- If you’re running the app using Mule from the command line, the app log output is visible in your
+  operating system console.
+
+Unless the log file path is customized in the app’s log file (`log4j2.xml`), you can also view the
+app log in the default location `MULE_HOME/logs/<app-name>.log`. You can configure the location of
+the log path in the app log file `log4j2.xml`.
+
+## See Also
+
+- [Introduction to Anypoint Connectors](../../connectors/introduction/introduction-to-anypoint-connectors)
+- [Using Studio to Configure a Connector](../../connectors/introduction/intro-config-use-studio)
+- [MuleSoft AI Chain Connector Reference](mulesoft-ai-chain-connector-reference)
+- [MuleSoft AI Chain - Additional Configuration Information](mulesoft-ai-chain-additional-config)
+- [Salesforce Help](https://help.salesforce.com)
+
+---
+product: MuleSoft AI Chain Connector
+version: 1.0
+is-latest-version: true
+---
+
+# MuleSoft AI Chain Connector 1.0 XML and Maven Support
+
+> For the full documentation index, see: https://docs.mulesoft.com/llms.txt
+
+Although you can manually code a Mule app in XML, it is more efficient to use Anypoint Code Builder
+or Studio:
+
+- If you manually code a Mule runtime engine (Mule) app in XML, either from the Anypoint Code
+  Builder or Studio XML editor, or from a text editor, you can access the connector from your app by
+  adding reference statements to both your XML Mule flow and the Apache Maven `pom.xml` file.
+- If you add the connector in Anypoint Code Builder or Studio, the XML is automatically populated
+  the code with the connector’s namespace and schema location and it also adds a dependency to the
+  `pom.xml` file.
+
+## Add a Namespace for the Connector
+
+Paste the following code inside the `mule` tag of the header of your configuration XML:
+
+```xml
+http://www.mulesoft.org/schema/mule/ms-aichain
+http://www.mulesoft.org/schema/mule/ms-aichain/current/mule-ms-aichain.xsd
+```
+
+This example shows how the namespace statements are placed in the `<mule>` XML block:
+
+```xml
+<mule xmlns:ms-aichain="http://www.mulesoft.org/schema/mule/ms-aichain"
+    xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core
+	http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+    http://www.mulesoft.org/schema/mule/http
+	http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+    http://www.mulesoft.org/schema/mule/ms-aichain
+	http://www.mulesoft.org/schema/mule/ms-aichain/current/mule-ms-aichain.xsd">
+```
+
+## Add a POM File Dependency
+
+The Apache Maven `pom.xml` file generated by Anypoint Code Builder and Studio contains dependencies
+for a Mule app. If you code a Mule app manually, include this XML snippet in your `pom.xml` file to
+enable access to this connector:
+
+```xml
+<dependency>
+  <groupId>com.mulesoft.connectors</groupId>
+  <artifactId>mule4-aichain-connector</artifactId>
+  <version>x.x.x</version>
+  <classifier>mule-plugin</classifier>
+</dependency>
+```
+
+Replace `x.x.x` with the version that corresponds to the connector you are using.
+
+To get the most up-to-date `pom.xml` file information:
+
+1.  Go to [Anypoint Exchange](https://www.mulesoft.com/exchange/).
+2.  In Exchange, click **Login** and supply your Anypoint Platform username and password.
+3.  In Exchange, search for `muleSoft ai chain`.
+4.  Select the connector.
+5.  Click **Dependency Snippets** near the upper right of the screen.
+
+## See Also
+
+- [MuleSoft AI Chain Connector Overview](./)
+- [MuleSoft AI Chain Connector Reference](mulesoft-ai-chain-connector-reference)
+- [MuleSoft AI Chain Connector - Additional Configuration](mulesoft-ai-chain-additional-config)
